@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useAuth } from './contexts/AuthContext';
+import { Auth } from './components/Auth';
 import Onboarding from './components/Onboarding';
 import HabitTracker from './components/HabitTracker';
 import WeightChart from './components/WeightChart';
@@ -74,6 +76,23 @@ const generateMockHistory = (): HistoryEntry[] => {
 };
 
 const App: React.FC = () => {
+  const { user: authUser, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <Auth />;
+  }
+
   // Network Status State
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
