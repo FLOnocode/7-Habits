@@ -75,24 +75,7 @@ const generateMockHistory = (): HistoryEntry[] => {
     return history;
 };
 
-const App: React.FC = () => {
-  const { user: authUser, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!authUser) {
-    return <Auth />;
-  }
-
+const MainApp: React.FC = () => {
   // Network Status State
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -1108,5 +1091,26 @@ const NavButton = ({ icon: Icon, label, active, onClick }: any) => (
     {active && <div className="absolute -bottom-4 w-1 h-1 bg-brand-orange rounded-full left-1/2 -translate-x-1/2"></div>}
   </button>
 );
+
+const App: React.FC = () => {
+  const { user: authUser, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <Auth />;
+  }
+
+  return <MainApp />;
+};
 
 export default App;
