@@ -1,0 +1,21 @@
+
+{
+  "short_name": "7Habits",
+  "name": "7Habits: Gamified Weight Loss",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/4140/4140047.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/4140/4140047.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#FF6B35",
+  "background_color": "#FFF8F0"
+}

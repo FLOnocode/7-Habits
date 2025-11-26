@@ -1,0 +1,5 @@
+{
+  "name": "7Habits - Gamified Weight Loss",
+  "description": "A Duolingo-inspired gamified habit tracker for weight loss. Track 7 daily habits, earn XP, maintain streaks, and visualize weight progress with a vibrant, friendly interface.",
+  "requestFramePermissions": []
+}
