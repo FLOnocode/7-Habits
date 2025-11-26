@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { User, NotificationSettings, Integrations, ThemeOption } from '../types';
 import { HABITS, ICON_MAP, THEMES } from '../constants';
-import { Bell, Clock, ArrowLeft, Moon, Sun, Utensils, Scale, Eye, Activity, CheckCircle, Loader2, Trash2, AlertTriangle, Volume2, Smartphone, ZapOff, Download, Smartphone as Mobile, HelpCircle, ChevronDown, ChevronUp, ToggleLeft, ToggleRight, ListChecks, Palette, Check, Pencil } from 'lucide-react';
+import { Bell, Clock, ArrowLeft, Moon, Sun, Utensils, Scale, Eye, Activity, CheckCircle, Loader2, Trash2, AlertTriangle, Volume2, Smartphone, ZapOff, Download, Smartphone as Mobile, HelpCircle, ChevronDown, ChevronUp, ToggleLeft, ToggleRight, ListChecks, Palette, Check, Pencil, LogOut } from 'lucide-react';
 
 interface SettingsProps {
   user: User;
@@ -13,12 +13,13 @@ interface SettingsProps {
   onRenameHabit: (id: string, name: string) => void;
   onBack: () => void;
   onResetData: () => void;
+  onLogout: () => void;
   showInstallButton: boolean;
   onInstallApp: () => void;
   onExportData: () => void;
 }
 
-const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateIntegrations, onUpdateHabits, onUpdateTheme, onRenameHabit, onBack, onResetData, showInstallButton, onInstallApp, onExportData }) => {
+const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateIntegrations, onUpdateHabits, onUpdateTheme, onRenameHabit, onBack, onResetData, onLogout, showInstallButton, onInstallApp, onExportData }) => {
   const settings = user.notifications;
   const integrations = user.integrations || { googleFit: false, appleHealth: false };
   const activeHabits = user.activeHabits || HABITS.map(h => h.id);
@@ -536,8 +537,21 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateInt
                 </div>
              </button>
 
+             <button
+                onClick={onLogout}
+                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors mb-4"
+             >
+                <div className="w-10 h-10 rounded-xl bg-white dark:bg-gray-700 flex items-center justify-center shadow-sm">
+                    <LogOut size={20} />
+                </div>
+                <div className="text-left">
+                    <p className="font-bold">Logout</p>
+                    <p className="text-xs opacity-70">Sign out of your account</p>
+                </div>
+             </button>
+
              {!showConfirmReset ? (
-                <button 
+                <button
                     onClick={() => setShowConfirmReset(true)}
                     className="w-full flex items-center gap-4 p-4 rounded-2xl bg-red-50 dark:bg-red-900/10 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
                 >

@@ -13,6 +13,7 @@ import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Int
 import { LayoutDashboard, Scale, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
+import { supabase } from './lib/supabase';
 
 const MainApp: React.FC = () => {
   const { user: authUser } = useAuth();
@@ -119,9 +120,18 @@ const MainApp: React.FC = () => {
       const todayLog = logsData.find(log => log.date === todayStr);
       setCompletedHabits(todayLog?.completed_habits || []);
 
-      if (profile.last_login !== todayStr) {
+      const activeCount = (profile.active_habits || HABITS.map(h => h.id)).length;
+      const threshold = Math.ceil(activeCount * 0.7);
+      const todayCompleted = todayLog?.completed_habits?.length || 0;
+      setStreakProtected(todayCompleted >= threshold);
+
+      const isNewLogin = profile.last_login !== todayStr && profile.last_login !== '';
+      if (isNewLogin) {
         const result = await supabaseService.addXP(authUser.id, 20);
         await supabaseService.updateUserProfile(authUser.id, { last_login: todayStr });
+
+        setUser(prev => prev ? { ...prev, xp: result.newXp, level: result.newLevel } : null);
+
         setShowLoginBonus(true);
         playSound('success');
 
@@ -238,6 +248,8 @@ const MainApp: React.FC = () => {
     if (!authUser) return;
 
     try {
+      const todayStr = new Date().toLocaleDateString('en-CA');
+
       const profile = await supabaseService.createUserProfile(
         authUser.id,
         authUser.email || '',
@@ -250,10 +262,10 @@ const MainApp: React.FC = () => {
         activity_level: data.activityLevel,
         active_habits: data.activeHabits || HABITS.map(h => h.id),
         theme: data.theme || 'orange',
+        last_login: todayStr,
       });
 
       if (data.currentWeight) {
-        const todayStr = new Date().toLocaleDateString('en-CA');
         await supabaseService.addWeightEntry(authUser.id, todayStr, data.currentWeight);
       }
 
@@ -497,6 +509,15 @@ const MainApp: React.FC = () => {
     }
   };
 
+  const handleLogout = async () => {
+    if (!authUser) return;
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  };
+
   const handleResetData = async () => {
     if (!authUser) return;
     setCurrentView(View.ONBOARDING);
@@ -588,6 +609,7 @@ const MainApp: React.FC = () => {
             onRenameHabit={handleRenameHabit}
             onBack={() => setCurrentView(View.PROFILE)}
             onResetData={handleResetData}
+            onLogout={handleLogout}
             showInstallButton={!!deferredPrompt}
             onInstallApp={handleInstallApp}
             onExportData={handleExportData}
