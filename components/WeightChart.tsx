@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts';
 import { User, WeightEntry } from '../types';
-import { X, Check, TrendingDown, Calendar, ZoomIn, Activity, Trash2, Lightbulb } from 'lucide-react';
+import { X, Check, TrendingDown, Calendar, ZoomIn, Activity, Trash2, Lightbulb, Scale } from 'lucide-react';
 
 interface WeightChartProps {
   user: User;
@@ -60,12 +60,14 @@ const WeightChart: React.FC<WeightChartProps> = ({ user, weightHistory, onAddWei
   const [newWeight, setNewWeight] = useState('');
   const [timeRange, setTimeRange] = useState<'1M' | '3M' | 'ALL'>('ALL');
 
+  const hasData = weightHistory.length > 0;
+
   // Calculations
-  const startEntry = weightHistory[0];
-  const currentEntry = weightHistory[weightHistory.length - 1];
-  
-  const startWeight = startEntry.weight;
-  const currentWeight = currentEntry.weight;
+  const startEntry = hasData ? weightHistory[0] : null;
+  const currentEntry = hasData ? weightHistory[weightHistory.length - 1] : null;
+
+  const startWeight = startEntry?.weight || user.currentWeight || 0;
+  const currentWeight = currentEntry?.weight || user.currentWeight || 0;
   const totalLoss = (startWeight - currentWeight).toFixed(1);
   const isTotalLoss = Number(totalLoss) > 0;
   
@@ -155,50 +157,60 @@ const WeightChart: React.FC<WeightChartProps> = ({ user, weightHistory, onAddWei
       <div className="bg-white dark:bg-brand-cardDark rounded-3xl p-6 shadow-lg h-auto w-full mb-6 transition-colors">
         <div className="flex justify-between items-center mb-4">
             <h3 className="font-bold text-gray-700 dark:text-gray-300">Progress History</h3>
-            
-            <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
-                {(['1M', '3M', 'ALL'] as const).map(range => (
-                    <button
-                        key={range}
-                        onClick={() => setTimeRange(range)}
-                        className={`text-xs font-bold px-3 py-1 rounded-md transition-all ${timeRange === range ? 'bg-white dark:bg-gray-600 text-brand-orange shadow-sm' : 'text-gray-400'}`}
-                    >
-                        {range}
-                    </button>
-                ))}
-            </div>
+
+            {hasData && (
+              <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+                  {(['1M', '3M', 'ALL'] as const).map(range => (
+                      <button
+                          key={range}
+                          onClick={() => setTimeRange(range)}
+                          className={`text-xs font-bold px-3 py-1 rounded-md transition-all ${timeRange === range ? 'bg-white dark:bg-gray-600 text-brand-orange shadow-sm' : 'text-gray-400'}`}
+                      >
+                          {range}
+                      </button>
+                  ))}
+              </div>
+            )}
         </div>
-        
+
         <div className="w-full h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={filteredData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" className="dark:stroke-gray-700" />
-              <XAxis 
-                dataKey="date" 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{ fill: '#9CA3AF', fontSize: 12 }} 
-                dy={10}
-              />
-              <YAxis 
-                domain={['dataMin - 1', 'dataMax + 1']} 
-                axisLine={false} 
-                tickLine={false}
-                tick={{ fill: '#9CA3AF', fontSize: 12 }}
-              />
-              <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#FF6B35', strokeWidth: 2, strokeDasharray: '5 5' }} />
-              <ReferenceLine y={user.goalWeight} stroke="#4CAF50" strokeDasharray="3 3" label={{ position: 'right',  value: 'Goal', fill: '#4CAF50', fontSize: 10 }} />
-              <Line 
-                type="monotone" 
-                dataKey="weight" 
-                stroke="#FF6B35" 
-                strokeWidth={4}
-                dot={<CustomDot />}
-                activeDot={{ r: 8, strokeWidth: 0, fill: '#FF6B35' }}
-                animationDuration={1500}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          {hasData ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={filteredData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" className="dark:stroke-gray-700" />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                  dy={10}
+                />
+                <YAxis
+                  domain={['dataMin - 1', 'dataMax + 1']}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                />
+                <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#FF6B35', strokeWidth: 2, strokeDasharray: '5 5' }} />
+                <ReferenceLine y={user.goalWeight} stroke="#4CAF50" strokeDasharray="3 3" label={{ position: 'right',  value: 'Goal', fill: '#4CAF50', fontSize: 10 }} />
+                <Line
+                  type="monotone"
+                  dataKey="weight"
+                  stroke="#FF6B35"
+                  strokeWidth={4}
+                  dot={<CustomDot />}
+                  activeDot={{ r: 8, strokeWidth: 0, fill: '#FF6B35' }}
+                  animationDuration={1500}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center">
+              <Scale size={48} className="text-gray-300 dark:text-gray-600 mb-4" />
+              <p className="text-gray-500 dark:text-gray-400 font-medium mb-2">No weight data yet</p>
+              <p className="text-sm text-gray-400 dark:text-gray-500">Start tracking by logging your first weight below</p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -242,41 +254,42 @@ const WeightChart: React.FC<WeightChartProps> = ({ user, weightHistory, onAddWei
       </button>
 
       {/* History Log */}
-      <div className="mb-8">
-          <h3 className="font-bold text-gray-700 dark:text-gray-300 mb-4 px-2">History Log</h3>
-          <div className="bg-white dark:bg-brand-cardDark rounded-3xl overflow-hidden shadow-sm">
-              {[...weightHistory].reverse().map((entry) => {
-                  const isGain = (entry.diff || 0) > 0;
-                  return (
-                    <div key={entry.id} className="flex justify-between items-center p-4 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                        <div>
-                            <p className="font-bold text-gray-800 dark:text-white">{entry.date}</p>
-                            <span className="text-xs text-gray-400">{new Date().getFullYear()}</span>
-                        </div>
-                        <div className="flex items-center gap-6">
-                            <div className="text-right">
-                                <p className="font-bold text-gray-800 dark:text-white">{entry.weight} kg</p>
-                                {entry.diff !== 0 && (
-                                    <p className={`text-xs font-bold ${isGain ? 'text-red-400' : 'text-green-500'}`}>
-                                        {isGain ? '+' : ''}{entry.diff}
-                                    </p>
-                                )}
-                            </div>
-                            {/* Allow deleting any entry except the very first initial one if only 1 exists, or allow clearing all? usually keep 1 */}
-                            {weightHistory.length > 1 && (
-                                <button 
-                                    onClick={() => onDeleteWeight(entry.id)}
-                                    className="p-2 text-gray-300 hover:text-red-500 transition-colors"
-                                >
-                                    <Trash2 size={16} />
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                  );
-              })}
-          </div>
-      </div>
+      {hasData && (
+        <div className="mb-8">
+            <h3 className="font-bold text-gray-700 dark:text-gray-300 mb-4 px-2">History Log</h3>
+            <div className="bg-white dark:bg-brand-cardDark rounded-3xl overflow-hidden shadow-sm">
+                {[...weightHistory].reverse().map((entry) => {
+                    const isGain = (entry.diff || 0) > 0;
+                    return (
+                      <div key={entry.id} className="flex justify-between items-center p-4 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                          <div>
+                              <p className="font-bold text-gray-800 dark:text-white">{entry.date}</p>
+                              <span className="text-xs text-gray-400">{new Date().getFullYear()}</span>
+                          </div>
+                          <div className="flex items-center gap-6">
+                              <div className="text-right">
+                                  <p className="font-bold text-gray-800 dark:text-white">{entry.weight} kg</p>
+                                  {entry.diff !== 0 && (
+                                      <p className={`text-xs font-bold ${isGain ? 'text-red-400' : 'text-green-500'}`}>
+                                          {isGain ? '+' : ''}{entry.diff}
+                                      </p>
+                                  )}
+                              </div>
+                              {weightHistory.length > 1 && (
+                                  <button
+                                      onClick={() => onDeleteWeight(entry.id)}
+                                      className="p-2 text-gray-300 hover:text-red-500 transition-colors"
+                                  >
+                                      <Trash2 size={16} />
+                                  </button>
+                              )}
+                          </div>
+                      </div>
+                    );
+                })}
+            </div>
+        </div>
+      )}
 
       {/* Logging Modal */}
       {isLogging && (
