@@ -1,7 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Friend } from '../types';
-import { MOCK_FRIENDS } from '../constants';
+import { supabaseService } from '../services/supabaseService';
+import { useAuth } from '../contexts/AuthContext';
 import { Snowflake, ShoppingBag, Users, Zap, Heart, Hand, Swords, Check, X, Award, Flame } from 'lucide-react';
 
 interface LeaderboardProps {
@@ -12,14 +13,33 @@ interface LeaderboardProps {
 }
 
 const Leaderboard: React.FC<LeaderboardProps> = ({ user, onBuyItem, onNudge, onClaimChallenge }) => {
+  const { user: authUser } = useAuth();
   const [activeTab, setActiveTab] = useState<'ranking' | 'shop'>('ranking');
   const [nudgedFriends, setNudgedFriends] = useState<string[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Merge user with mock friends and sort
+  useEffect(() => {
+    if (!authUser) return;
+    loadFriends();
+  }, [authUser]);
+
+  const loadFriends = async () => {
+    if (!authUser) return;
+    try {
+      const friendsData = await supabaseService.getFriends(authUser.id);
+      setFriends(friendsData);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error loading friends:', error);
+      setLoading(false);
+    }
+  };
+
   const getRanking = () => {
     const allUsers: Friend[] = [
-      ...MOCK_FRIENDS,
+      ...friends,
       { id: 'user', name: user.name, avatarSeed: user.avatarSeed, xp: user.xp, isUser: true }
     ];
     return allUsers.sort((a, b) => b.xp - a.xp);

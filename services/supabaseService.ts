@@ -1,0 +1,281 @@
+import { supabase } from '../lib/supabase';
+import { User, HistoryEntry, WeightEntry, Badge } from '../types';
+import { BADGES } from '../constants';
+
+export const supabaseService = {
+  async getUserProfile(userId: string) {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async createUserProfile(userId: string, email: string, name: string) {
+    const { data, error } = await supabase
+      .from('users')
+      .insert({
+        id: userId,
+        email,
+        name,
+        avatar_seed: Math.random().toString(36).substring(7),
+        avatar_bg: 'bg-gray-100',
+        theme: 'orange',
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateUserProfile(userId: string, updates: Partial<any>) {
+    const { data, error } = await supabase
+      .from('users')
+      .update(updates)
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getDailyLogs(userId: string, startDate?: string, endDate?: string) {
+    let query = supabase
+      .from('daily_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .order('date', { ascending: false });
+
+    if (startDate) query = query.gte('date', startDate);
+    if (endDate) query = query.lte('date', endDate);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  },
+
+  async upsertDailyLog(userId: string, date: string, completedHabits: string[], note?: string) {
+    const { data, error } = await supabase
+      .from('daily_logs')
+      .upsert({
+        user_id: userId,
+        date,
+        completed_habits: completedHabits,
+        note,
+      }, {
+        onConflict: 'user_id,date'
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getWeightEntries(userId: string) {
+    const { data, error } = await supabase
+      .from('weight_entries')
+      .select('*')
+      .eq('user_id', userId)
+      .order('date', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  },
+
+  async addWeightEntry(userId: string, date: string, weight: number) {
+    const entries = await this.getWeightEntries(userId);
+    const lastWeight = entries.length > 0 ? entries[entries.length - 1].weight : weight;
+    const diff = Number((weight - lastWeight).toFixed(1));
+
+    const { data, error } = await supabase
+      .from('weight_entries')
+      .insert({
+        user_id: userId,
+        date,
+        weight,
+        diff,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await supabase
+      .from('users')
+      .update({ current_weight: weight })
+      .eq('id', userId);
+
+    return data;
+  },
+
+  async deleteWeightEntry(userId: string, id: number) {
+    const { error } = await supabase
+      .from('weight_entries')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId);
+
+    if (error) throw error;
+
+    const entries = await this.getWeightEntries(userId);
+    if (entries.length > 0) {
+      const lastEntry = entries[entries.length - 1];
+      await supabase
+        .from('users')
+        .update({ current_weight: lastEntry.weight })
+        .eq('id', userId);
+    }
+  },
+
+  async getUserBadges(userId: string) {
+    const { data, error } = await supabase
+      .from('user_badges')
+      .select('badge_id, unlocked_at')
+      .eq('user_id', userId);
+
+    if (error) throw error;
+
+    const unlockedIds = new Set((data || []).map(b => b.badge_id));
+    return BADGES.map(badge => ({
+      ...badge,
+      unlocked: unlockedIds.has(badge.id),
+    }));
+  },
+
+  async unlockBadge(userId: string, badgeId: string) {
+    const { error } = await supabase
+      .from('user_badges')
+      .insert({
+        user_id: userId,
+        badge_id: badgeId,
+      });
+
+    if (error && error.code !== '23505') throw error;
+  },
+
+  async getFriends(userId: string) {
+    const { data, error } = await supabase
+      .from('friendships')
+      .select(`
+        *,
+        user1:users!friendships_user_id_1_fkey(id, name, avatar_seed, xp),
+        user2:users!friendships_user_id_2_fkey(id, name, avatar_seed, xp)
+      `)
+      .or(`user_id_1.eq.${userId},user_id_2.eq.${userId}`)
+      .eq('status', 'accepted');
+
+    if (error) throw error;
+
+    return (data || []).map((friendship: any) => {
+      const friend = friendship.user_id_1 === userId ? friendship.user2 : friendship.user1;
+      return {
+        id: friend.id,
+        name: friend.name,
+        avatarSeed: friend.avatar_seed,
+        xp: friend.xp,
+      };
+    });
+  },
+
+  async getLeaderboard(userId: string, limit: number = 10) {
+    const friends = await this.getFriends(userId);
+    const friendIds = friends.map(f => f.id);
+
+    const { data: currentUser } = await supabase
+      .from('users')
+      .select('id, name, avatar_seed, xp')
+      .eq('id', userId)
+      .single();
+
+    const { data: topUsers, error } = await supabase
+      .from('users')
+      .select('id, name, avatar_seed, xp')
+      .in('id', [...friendIds, userId])
+      .order('xp', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+
+    return topUsers || [];
+  },
+
+  async addXP(userId: string, amount: number) {
+    const { data: user } = await supabase
+      .from('users')
+      .select('xp, level')
+      .eq('id', userId)
+      .single();
+
+    if (!user) throw new Error('User not found');
+
+    const newXp = user.xp + amount;
+    const newLevel = Math.floor(newXp / 100) + 1;
+
+    const { data, error } = await supabase
+      .from('users')
+      .update({
+        xp: newXp,
+        level: newLevel,
+      })
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return {
+      newXp,
+      newLevel,
+      leveledUp: newLevel > user.level,
+    };
+  },
+
+  async updateStreak(userId: string, streak: number, lastStreak?: number) {
+    const updates: any = { streak };
+    if (lastStreak !== undefined) {
+      updates.last_streak = lastStreak;
+    }
+
+    const { error } = await supabase
+      .from('users')
+      .update(updates)
+      .eq('id', userId);
+
+    if (error) throw error;
+  },
+
+  async buyItem(userId: string, cost: number, itemType: 'freeze' | 'restore') {
+    const { data: user } = await supabase
+      .from('users')
+      .select('xp, streak_freeze_count, last_streak, streak')
+      .eq('id', userId)
+      .single();
+
+    if (!user) throw new Error('User not found');
+    if (user.xp < cost) throw new Error('Insufficient XP');
+
+    const updates: any = { xp: user.xp - cost };
+
+    if (itemType === 'freeze') {
+      updates.streak_freeze_count = user.streak_freeze_count + 1;
+    } else if (itemType === 'restore') {
+      updates.streak = user.last_streak || 0;
+      updates.last_streak = 0;
+    }
+
+    const { error } = await supabase
+      .from('users')
+      .update(updates)
+      .eq('id', userId);
+
+    if (error) throw error;
+
+    return updates;
+  },
+};
