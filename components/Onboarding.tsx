@@ -1,14 +1,16 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, ActivityLevel, ThemeOption } from '../types';
 import { HABITS, ICON_MAP, THEMES } from '../constants';
 import { Check, ToggleLeft, ToggleRight, Palette } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 interface OnboardingProps {
   onComplete: (user: Partial<User>) => void;
 }
 
 const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
+  const { user: authUser } = useAuth();
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
@@ -16,6 +18,12 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
   const [activity, setActivity] = useState<ActivityLevel | ''>('');
   const [selectedHabits, setSelectedHabits] = useState<string[]>(HABITS.map(h => h.id));
   const [selectedTheme, setSelectedTheme] = useState<ThemeOption>('orange');
+
+  useEffect(() => {
+    if (authUser?.user_metadata?.name) {
+      setName(authUser.user_metadata.name);
+    }
+  }, [authUser]);
 
   const handleNext = () => {
     if (step < 6) {

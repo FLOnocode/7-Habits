@@ -46,25 +46,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signUp = async (email: string, password: string, name: string) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            name: name,
+          }
+        }
       });
 
       if (error) throw error;
-
-      if (data.user) {
-        const { error: profileError } = await supabase.from('users').insert({
-          id: data.user.id,
-          email,
-          name,
-          avatar_seed: Math.random().toString(36).substring(7),
-          avatar_bg: 'bg-gray-100',
-          theme: 'orange',
-        });
-
-        if (profileError) throw profileError;
-      }
 
       return { error: null };
     } catch (error) {
