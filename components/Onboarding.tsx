@@ -4,6 +4,7 @@ import { User, ActivityLevel, ThemeOption } from '../types';
 import { HABITS, ICON_MAP, THEMES } from '../constants';
 import { Check, ToggleLeft, ToggleRight, Palette } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import MissionCards3D from './MissionCards3D';
 
 interface OnboardingProps {
   onComplete: (user: Partial<User>) => void;
@@ -152,38 +153,13 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
 
             {step === 5 && (
                 <div className="animate-pop">
-                    <h2 className="text-2xl font-bold mb-2 text-center">Choose your Focus</h2>
-                    <p className="text-center text-gray-400 text-sm mb-6">Select at least 3 habits</p>
-                    <div className="space-y-3">
-                        {HABITS.map(habit => {
-                            const isActive = selectedHabits.includes(habit.id);
-                            const Icon = ICON_MAP[habit.iconName];
-                            return (
-                                <button
-                                    key={habit.id}
-                                    onClick={() => toggleHabit(habit.id)}
-                                    className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all ${
-                                        isActive 
-                                            ? 'bg-orange-50 border-brand-orange' 
-                                            : 'bg-white border-gray-200 opacity-60'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? '' : 'grayscale'}`} style={{ backgroundColor: isActive ? habit.hex : '#ddd', color: isActive ? 'white' : '#888' }}>
-                                            <Icon size={16} />
-                                        </div>
-                                        <div className="text-left">
-                                            <span className={`font-bold text-sm block ${isActive ? 'text-gray-800' : 'text-gray-500'}`}>{habit.title}</span>
-                                            <span className="text-[10px] text-gray-400">{habit.description}</span>
-                                        </div>
-                                    </div>
-                                    <div className={isActive ? 'text-brand-orange' : 'text-gray-300'}>
-                                        {isActive ? <Check size={20} strokeWidth={3} /> : <div className="w-5 h-5 rounded-full border-2 border-gray-300" />}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <h2 className="text-2xl font-bold mb-2 text-center">Choose your Missions</h2>
+                    <p className="text-center text-gray-400 text-sm mb-6">Select at least 3 missions for your challenge</p>
+                    <MissionCards3D
+                        habits={HABITS}
+                        selectedHabits={selectedHabits}
+                        onToggleHabit={toggleHabit}
+                    />
                 </div>
             )}
 
