@@ -472,15 +472,15 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                           initialChartType="bar"
                           stats={[
                             {
-                              label: 'Série',
-                              value: streak > 0 ? `${streak} jours` : 'Commencer!',
+                              label: 'Streak',
+                              value: streak > 0 ? `${streak} days` : 'Start now!',
                             },
                             {
-                              label: 'Taux',
+                              label: 'Rate',
                               value: `${completionRate}%`,
                             },
                             {
-                              label: 'Meilleur jour',
+                              label: 'Best Day',
                               value: bestDay === 'N/A' ? 'N/A' : bestDay.substring(0, 3),
                             },
                             {

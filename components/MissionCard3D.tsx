@@ -68,21 +68,21 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
       case 'line':
         return (
           <div>
-            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Tendance sur 7 jours</h4>
+            <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase">7-Day Trend</h4>
             <ResponsiveContainer width="100%" height={140}>
               <LineChart data={data} margin={{ top: 5, right: 10, left: -30, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d1d5db" />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 11, fill: '#6b7280' }}
-                  stroke="#9ca3af"
+                  tick={{ fontSize: 11, fill: '#374151' }}
+                  stroke="#6b7280"
                 />
                 <YAxis
                   domain={[0, 1]}
                   ticks={[0, 1]}
-                  tickFormatter={(value) => value === 1 ? 'Fait' : 'Manqué'}
-                  tick={{ fontSize: 11, fill: '#6b7280' }}
-                  stroke="#9ca3af"
+                  tickFormatter={(value) => value === 1 ? 'Done' : 'Miss'}
+                  tick={{ fontSize: 11, fill: '#374151' }}
+                  stroke="#6b7280"
                 />
                 <Tooltip
                   contentStyle={{
@@ -93,8 +93,8 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                     fontSize: '12px',
                     padding: '8px 12px',
                   }}
-                  formatter={(value) => [value === 1 ? 'Complété' : 'Manqué', '']}
-                  labelFormatter={(label) => `Jour: ${label}`}
+                  formatter={(value) => [value === 1 ? 'Completed' : 'Missed', '']}
+                  labelFormatter={(label) => `Day: ${label}`}
                 />
                 <Line
                   type="stepAfter"
@@ -112,21 +112,21 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
       case 'bar':
         return (
           <div>
-            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Complétions de la semaine</h4>
+            <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase">Weekly Completions</h4>
             <ResponsiveContainer width="100%" height={140}>
               <BarChart data={data} margin={{ top: 5, right: 10, left: -30, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d1d5db" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 11, fill: '#6b7280' }}
-                  stroke="#9ca3af"
+                  tick={{ fontSize: 11, fill: '#374151' }}
+                  stroke="#6b7280"
                 />
                 <YAxis
                   domain={[0, 1]}
                   ticks={[0, 1]}
-                  tickFormatter={(value) => value === 1 ? 'Fait' : 'Non'}
-                  tick={{ fontSize: 11, fill: '#6b7280' }}
-                  stroke="#9ca3af"
+                  tickFormatter={(value) => value === 1 ? 'Yes' : 'No'}
+                  tick={{ fontSize: 11, fill: '#374151' }}
+                  stroke="#6b7280"
                 />
                 <Tooltip
                   contentStyle={{
@@ -137,7 +137,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                     fontSize: '12px',
                     padding: '8px 12px',
                   }}
-                  formatter={(value) => [value === 1 ? 'Complété' : 'Manqué', '']}
+                  formatter={(value) => [value === 1 ? 'Completed' : 'Missed', '']}
                   labelFormatter={(label) => `${label}`}
                 />
                 <Bar dataKey="value" radius={[8, 8, 0, 0]}>
@@ -158,13 +158,13 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
         const total = data.length;
         const completionPercent = Math.round((completed / total) * 100);
         const pieData = [
-          { name: 'Complété', value: completed, fill: color },
-          { name: 'Restant', value: total - completed, fill: '#e5e7eb' },
+          { name: 'Completed', value: completed, fill: color },
+          { name: 'Remaining', value: total - completed, fill: '#d1d5db' },
         ];
 
         return (
           <div>
-            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Résumé de la semaine</h4>
+            <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase">Weekly Summary</h4>
             <ResponsiveContainer width="100%" height={160}>
               <PieChart>
                 <Pie
@@ -189,7 +189,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                     fontSize: '12px',
                     padding: '8px 12px',
                   }}
-                  formatter={(value) => [`${value} jour${value > 1 ? 's' : ''}`, '']}
+                  formatter={(value) => [`${value} day${value > 1 ? 's' : ''}`, '']}
                 />
                 <text
                   x="50%"
@@ -206,8 +206,8 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                 </text>
               </PieChart>
             </ResponsiveContainer>
-            <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-2">
-              {completed} sur {total} jours complétés
+            <p className="text-center text-xs text-gray-700 dark:text-gray-300 mt-2 font-semibold">
+              {completed} of {total} days completed
             </p>
           </div>
         );
@@ -275,7 +275,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
         {/* Chart Section */}
         {chartData && (
           <>
-            <div className="mb-4 bg-white/50 dark:bg-black/10 rounded-2xl p-4 backdrop-blur-sm">
+            <div className="mb-4 bg-white/90 dark:bg-black/30 rounded-2xl p-4 backdrop-blur-sm border border-gray-200 dark:border-white/10">
               {renderChart()}
             </div>
 
@@ -287,14 +287,14 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                   flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                   ${chartType === 'line'
                     ? 'text-white shadow-lg scale-105'
-                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                    : 'bg-white/80 dark:bg-black/30 text-gray-700 dark:text-gray-300 hover:bg-white/90 border border-gray-200 dark:border-white/10'
                   }
                 `}
                 style={{
                   backgroundColor: chartType === 'line' ? color : undefined,
                 }}
               >
-                Tendance
+                Trend
               </button>
               <button
                 onClick={() => handleChartTypeChange('bar')}
@@ -302,14 +302,14 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                   flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                   ${chartType === 'bar'
                     ? 'text-white shadow-lg scale-105'
-                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                    : 'bg-white/80 dark:bg-black/30 text-gray-700 dark:text-gray-300 hover:bg-white/90 border border-gray-200 dark:border-white/10'
                   }
                 `}
                 style={{
                   backgroundColor: chartType === 'bar' ? color : undefined,
                 }}
               >
-                Barres
+                Bars
               </button>
               <button
                 onClick={() => handleChartTypeChange('doughnut')}
@@ -317,14 +317,14 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
                   flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                   ${chartType === 'doughnut'
                     ? 'text-white shadow-lg scale-105'
-                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                    : 'bg-white/80 dark:bg-black/30 text-gray-700 dark:text-gray-300 hover:bg-white/90 border border-gray-200 dark:border-white/10'
                   }
                 `}
                 style={{
                   backgroundColor: chartType === 'doughnut' ? color : undefined,
                 }}
               >
-                Résumé
+                Summary
               </button>
             </div>
           </>
@@ -335,9 +335,9 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
           {stats.map((stat, index) => (
             <div
               key={index}
-              className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3 border border-white/40"
+              className="bg-white/90 dark:bg-black/30 backdrop-blur-sm rounded-xl p-3 border border-gray-200 dark:border-white/20"
             >
-              <p className="text-xs text-gray-600 dark:text-gray-400 font-bold uppercase mb-1">
+              <p className="text-xs text-gray-700 dark:text-gray-300 font-bold uppercase mb-1">
                 {stat.label}
               </p>
               <p
