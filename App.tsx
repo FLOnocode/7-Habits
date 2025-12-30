@@ -127,10 +127,47 @@ const MainApp: React.FC = () => {
 
       const isNewLogin = profile.last_login !== todayStr && profile.last_login !== '';
       if (isNewLogin) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toLocaleDateString('en-CA');
+
+        const yesterdayLog = logsData.find(log => log.date === yesterdayStr);
+        const yesterdayCompleted = yesterdayLog?.completed_habits?.length || 0;
+        const yesterdayThreshold = Math.ceil(activeCount * 0.7);
+        const yesterdayGoalMet = yesterdayCompleted >= yesterdayThreshold;
+
+        let newStreak = profile.streak;
+        let showStreakNotification = false;
+
+        if (yesterdayGoalMet) {
+          newStreak = profile.streak + 1;
+          showStreakNotification = true;
+          await supabaseService.updateStreak(authUser.id, newStreak);
+        } else if (profile.streak > 0) {
+          if (profile.streak_freeze_count > 0) {
+            await supabaseService.updateUserProfile(authUser.id, {
+              streak_freeze_count: profile.streak_freeze_count - 1
+            });
+            setShowFreezeModal(true);
+          } else {
+            await supabaseService.updateUserProfile(authUser.id, {
+              last_streak: profile.streak,
+              streak: 0
+            });
+            newStreak = 0;
+            setShowStreakLostModal(true);
+          }
+        }
+
         const result = await supabaseService.addXP(authUser.id, 20);
         await supabaseService.updateUserProfile(authUser.id, { last_login: todayStr });
 
-        setUser(prev => prev ? { ...prev, xp: result.newXp, level: result.newLevel } : null);
+        setUser(prev => prev ? {
+          ...prev,
+          xp: result.newXp,
+          level: result.newLevel,
+          streak: newStreak
+        } : null);
 
         setShowLoginBonus(true);
         playSound('success');
@@ -140,6 +177,13 @@ const MainApp: React.FC = () => {
             setShowLevelUp(true);
             playSound('levelUp');
           }, 500);
+        }
+
+        if (showStreakNotification && newStreak > 1) {
+          setTimeout(() => {
+            setShowStreakToast(true);
+            setTimeout(() => setShowStreakToast(false), 3000);
+          }, 1500);
         }
       }
 
@@ -311,16 +355,6 @@ const MainApp: React.FC = () => {
             setShowLevelUp(true);
             playSound('levelUp');
           }, 500);
-        }
-
-        if (newHabits.length === threshold && !streakProtected) {
-          const newStreak = user.streak + 1;
-          await supabaseService.updateStreak(authUser.id, newStreak);
-          setUser(u => u ? { ...u, streak: newStreak } : null);
-          setStreakProtected(true);
-          setShowStreakToast(true);
-          setTimeout(() => setShowStreakToast(false), 3000);
-          triggerHaptic();
         }
 
         if (newHabits.length === activeCount && !user.notifications.reduceMotion) {
