@@ -554,8 +554,17 @@ const MainApp: React.FC = () => {
 
   const handleResetData = async () => {
     if (!authUser) return;
-    setCurrentView(View.ONBOARDING);
-    await loadUserData();
+    try {
+      await supabaseService.resetUserData(authUser.id);
+      setCurrentView(View.ONBOARDING);
+      setUser(null);
+      setCompletedHabits([]);
+      setHistory([]);
+      setWeightHistory([]);
+      setBadges([]);
+    } catch (error) {
+      console.error('Error resetting data:', error);
+    }
   };
 
   const handleInstallApp = async () => {

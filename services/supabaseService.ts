@@ -278,4 +278,38 @@ export const supabaseService = {
 
     return updates;
   },
+
+  async resetUserData(userId: string) {
+    await supabase
+      .from('daily_logs')
+      .delete()
+      .eq('user_id', userId);
+
+    await supabase
+      .from('weight_entries')
+      .delete()
+      .eq('user_id', userId);
+
+    await supabase
+      .from('user_badges')
+      .delete()
+      .eq('user_id', userId);
+
+    const { error } = await supabase
+      .from('users')
+      .update({
+        xp: 0,
+        level: 1,
+        streak: 0,
+        last_streak: 0,
+        streak_freeze_count: 0,
+        current_weight: null,
+        goal_weight: null,
+        activity_level: null,
+        last_login: '',
+      })
+      .eq('id', userId);
+
+    if (error) throw error;
+  },
 };
