@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { HABITS, ICON_MAP, MOTIVATIONAL_QUOTES } from '../constants';
 import { User, HistoryEntry } from '../types';
-import { Check, Share2, Copy, FileText, X, Save } from 'lucide-react';
+import { Check, Share2, Copy, FileText, X, Save, BarChart3 } from 'lucide-react';
 
 interface HabitTrackerProps {
   user: User;
@@ -16,6 +16,7 @@ interface HabitTrackerProps {
 const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onToggleHabit, history = [], habitStreaks, onSaveNote }) => {
   const [showShareToast, setShowShareToast] = useState(false);
   const [showNoteModal, setShowNoteModal] = useState(false);
+  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   
   // Find today's note (Use Local Time)
   const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
@@ -291,13 +292,25 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                   </div>
                 </div>
 
-                <div className={`
-                  hidden sm:flex w-8 h-8 rounded-full border-2 items-center justify-center transition-all duration-300
-                  ${isCompleted ? `border-transparent ${reduceMotion ? '' : 'scale-110'}` : 'border-gray-200 dark:border-gray-600'}
-                `}
-                style={{ backgroundColor: isCompleted ? habit.hex : 'transparent' }}
-                >
-                  {isCompleted && <Check size={16} className="text-white" strokeWidth={4} />}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedMissionId(habit.id);
+                    }}
+                    className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    title="View 3D details"
+                  >
+                    <BarChart3 size={20} />
+                  </button>
+                  <div className={`
+                    hidden sm:flex w-8 h-8 rounded-full border-2 items-center justify-center transition-all duration-300
+                    ${isCompleted ? `border-transparent ${reduceMotion ? '' : 'scale-110'}` : 'border-gray-200 dark:border-gray-600'}
+                  `}
+                  style={{ backgroundColor: isCompleted ? habit.hex : 'transparent' }}
+                  >
+                    {isCompleted && <Check size={16} className="text-white" strokeWidth={4} />}
+                  </div>
                 </div>
               </button>
             );
@@ -315,20 +328,81 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                         <X size={20} />
                     </button>
                 </div>
-                
-                <textarea 
+
+                <textarea
                     value={currentNote}
                     onChange={(e) => setCurrentNote(e.target.value)}
                     placeholder="How are you feeling today? What went well?"
                     className="w-full h-32 bg-gray-50 dark:bg-gray-800 border-2 border-gray-100 dark:border-gray-700 rounded-xl p-4 text-gray-700 dark:text-white resize-none outline-none focus:border-brand-orange mb-4"
                 />
-                
-                <button 
+
+                <button
                     onClick={handleSaveNoteAction}
                     className="w-full bg-brand-orange text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:bg-brand-dark flex items-center justify-center gap-2"
                 >
                     <Save size={18} /> Save Note
                 </button>
+            </div>
+        </div>
+      )}
+
+      {/* 3D Mission Modal */}
+      {selectedMissionId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-pop p-6">
+            <div className="bg-white dark:bg-brand-cardDark w-full max-w-md rounded-3xl p-8 shadow-2xl relative">
+                <button onClick={() => setSelectedMissionId(null)} className="absolute top-4 right-4 bg-gray-100 dark:bg-gray-700 p-2 rounded-full text-gray-500 hover:text-gray-700">
+                    <X size={20} />
+                </button>
+
+                {(() => {
+                    const mission = HABITS.find(h => h.id === selectedMissionId);
+                    if (!mission) return null;
+
+                    const MissionIcon = ICON_MAP[mission.iconName];
+                    const isCompleted = completedHabits.includes(mission.id);
+
+                    return (
+                        <div className="flex flex-col items-center text-center">
+                            <div
+                                className={`
+                                    w-24 h-24 rounded-2xl flex items-center justify-center mb-6
+                                    transition-all duration-300 shadow-lg
+                                    ${isCompleted ? 'shadow-xl' : 'shadow-md'}
+                                `}
+                                style={{ backgroundColor: mission.hex }}
+                            >
+                                <MissionIcon size={48} className="text-white" strokeWidth={2} />
+                            </div>
+
+                            <h2 className="text-2xl font-extrabold text-gray-800 dark:text-white mb-2">
+                                {mission.title}
+                            </h2>
+
+                            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                                {mission.description}
+                            </p>
+
+                            <div className="w-full mt-6">
+                                <button
+                                    onClick={() => {
+                                        onToggleHabit(mission.id);
+                                        setSelectedMissionId(null);
+                                    }}
+                                    className={`
+                                        w-full font-bold py-3 px-6 rounded-xl shadow-lg transition-all duration-300
+                                        ${isCompleted
+                                            ? 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                                            : 'text-white hover:shadow-xl'
+                                        }
+                                    `}
+                                    style={{ backgroundColor: isCompleted ? undefined : mission.hex }}
+                                >
+                                    {isCompleted ? 'Mark as Incomplete' : 'Complete Mission'}
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })()}
             </div>
         </div>
       )}
