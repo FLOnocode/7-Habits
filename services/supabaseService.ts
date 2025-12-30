@@ -159,6 +159,30 @@ export const supabaseService = {
     if (error && error.code !== '23505') throw error;
   },
 
+  async lockBadge(userId: string, badgeId: string) {
+    const { error } = await supabase
+      .from('user_badges')
+      .delete()
+      .eq('user_id', userId)
+      .eq('badge_id', badgeId);
+
+    if (error) throw error;
+  },
+
+  async syncBadges(userId: string, badges: Badge[]) {
+    const currentBadges = await this.getUserBadges(userId);
+
+    for (const badge of badges) {
+      const wasUnlocked = currentBadges.find(b => b.id === badge.id)?.unlocked || false;
+
+      if (badge.unlocked && !wasUnlocked) {
+        await this.unlockBadge(userId, badge.id);
+      } else if (!badge.unlocked && wasUnlocked) {
+        await this.lockBadge(userId, badge.id);
+      }
+    }
+  },
+
   async getFriends(userId: string) {
     const { data, error } = await supabase
       .from('friendships')

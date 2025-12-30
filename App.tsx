@@ -14,6 +14,7 @@ import { LayoutDashboard, Scale, Users, User as UserIcon, BarChart2, Trophy, Sha
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
+import { calculateBadges } from './utils/badgeUtils';
 
 const MainApp: React.FC = () => {
   const { user: authUser } = useAuth();
@@ -282,6 +283,51 @@ const MainApp: React.FC = () => {
     });
     return streaks;
   }, [history, completedHabits]);
+
+  const calculatedBadges = useMemo(() => {
+    if (!user) return badges;
+
+    return calculateBadges({
+      user,
+      history,
+      completedHabits,
+      habitStreaks,
+      weightHistory,
+    });
+  }, [user, history, completedHabits, habitStreaks, weightHistory]);
+
+  useEffect(() => {
+    if (!authUser || !user || calculatedBadges.length === 0) return;
+
+    const badgesChanged = JSON.stringify(calculatedBadges.map(b => ({ id: b.id, unlocked: b.unlocked }))) !==
+                          JSON.stringify(badges.map(b => ({ id: b.id, unlocked: b.unlocked })));
+
+    if (!badgesChanged) return;
+
+    const syncBadgesWithDB = async () => {
+      try {
+        const previousBadges = badges;
+        await supabaseService.syncBadges(authUser.id, calculatedBadges);
+
+        const newlyUnlocked = calculatedBadges.find(badge =>
+          badge.unlocked && !previousBadges.find(b => b.id === badge.id && b.unlocked)
+        );
+
+        if (newlyUnlocked) {
+          setUnlockedBadge(newlyUnlocked);
+          playSound('levelUp');
+          triggerHaptic();
+          setTimeout(() => setUnlockedBadge(null), 5000);
+        }
+
+        setBadges(calculatedBadges);
+      } catch (error) {
+        console.error('Error syncing badges:', error);
+      }
+    };
+
+    syncBadgesWithDB();
+  }, [calculatedBadges, authUser, user]);
 
   const playSound = (type: 'success' | 'levelUp') => {
     if (!user?.notifications.soundEnabled) return;

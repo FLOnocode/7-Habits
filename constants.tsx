@@ -91,11 +91,11 @@ export const MOCK_WEIGHT_DATA: WeightEntry[] = [
 });
 
 export const BADGES: Badge[] = [
-  { id: '1', name: 'First Steps', description: 'Complete your first day', icon: 'Flame', unlocked: true, color: 'text-orange-500' },
-  { id: '2', name: 'Hydration Master', description: '30 days of water', icon: 'Droplets', unlocked: true, color: 'text-blue-500' },
+  { id: '1', name: 'First Steps', description: 'Complete your first day', icon: 'Flame', unlocked: false, color: 'text-orange-500' },
+  { id: '2', name: 'Hydration Master', description: '30 days of water', icon: 'Droplets', unlocked: false, color: 'text-blue-500' },
   { id: '3', name: 'Week Warrior', description: '7 day streak', icon: 'Trophy', unlocked: false, color: 'text-yellow-500' },
   { id: '4', name: 'Goal Crusher', description: 'Reach goal weight', icon: 'Target', unlocked: false, color: 'text-red-500' },
-  { id: '5', name: 'Speedrun', description: 'All habits by noon', icon: 'Zap', unlocked: false, color: 'text-purple-500' },
+  { id: '5', name: 'Speedrun', description: 'Complete all habits in one day', icon: 'Zap', unlocked: false, color: 'text-purple-500' },
   { id: '6', name: 'Consistent', description: '14 day streak', icon: 'CalendarCheck', unlocked: false, color: 'text-green-500' },
 ];
 
