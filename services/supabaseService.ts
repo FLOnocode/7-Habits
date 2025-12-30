@@ -345,20 +345,26 @@ export const supabaseService = {
   },
 
   async resetUserData(userId: string) {
-    await supabase
+    const { error: logsError } = await supabase
       .from('daily_logs')
       .delete()
       .eq('user_id', userId);
 
-    await supabase
+    if (logsError) throw logsError;
+
+    const { error: weightsError } = await supabase
       .from('weight_entries')
       .delete()
       .eq('user_id', userId);
 
-    await supabase
+    if (weightsError) throw weightsError;
+
+    const { error: badgesError } = await supabase
       .from('user_badges')
       .delete()
       .eq('user_id', userId);
+
+    if (badgesError) throw badgesError;
 
     const { error } = await supabase
       .from('users')
