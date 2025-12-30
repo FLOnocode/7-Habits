@@ -456,76 +456,16 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
 
                     const { habit, streak, completionRate, weeklyData, weeklyTrend, bestDay, totalCompletions, isCompleted } = stats;
 
-                    // Determine chart based on data
-                    let chart: React.ReactNode = null;
+                    // Prepare data for different chart types
+                    const completionData = [
+                      { name: 'Completed', value: completionRate },
+                      { name: 'Remaining', value: 100 - completionRate },
+                    ];
 
-                    if (weeklyTrend.length >= 3) {
-                      // Show line chart for trends
-                      chart = (
-                        <ResponsiveContainer width="100%" height={120}>
-                          <LineChart data={weeklyTrend}>
-                            <Line
-                              type="monotone"
-                              dataKey="value"
-                              stroke={habit.hex}
-                              strokeWidth={3}
-                              dot={{
-                                fill: habit.hex,
-                                r: 4,
-                              }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      );
-                    } else if (weeklyData.length > 0) {
-                      // Show bar chart for weekly data
-                      chart = (
-                        <ResponsiveContainer width="100%" height={120}>
-                          <BarChart data={weeklyData}>
-                            <Bar dataKey="value" radius={[8, 8, 0, 0]}>
-                              {weeklyData.map((entry, index) => (
-                                <Cell
-                                  key={`cell-${index}`}
-                                  fill={entry.value === 1 ? habit.hex : '#e5e7eb'}
-                                />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
-                      );
-                    }
-
-                    // Add radial chart if completion rate is meaningful
-                    if (completionRate > 0 && !chart) {
-                      const radialData = [
-                        {
-                          name: 'Progress',
-                          value: completionRate,
-                          fill: habit.hex,
-                        },
-                      ];
-
-                      chart = (
-                        <ResponsiveContainer width="100%" height={150}>
-                          <RadialBarChart
-                            cx="50%"
-                            cy="50%"
-                            innerRadius="60%"
-                            outerRadius="90%"
-                            data={radialData}
-                            startAngle={90}
-                            endAngle={-270}
-                          >
-                            <RadialBar
-                              background
-                              dataKey="value"
-                              cornerRadius={10}
-                              fill={habit.hex}
-                            />
-                          </RadialBarChart>
-                        </ResponsiveContainer>
-                      );
-                    }
+                    const chartData = {
+                      type: 'trend' as const,
+                      data: weeklyTrend.length > 0 ? weeklyTrend : weeklyData,
+                    };
 
                     return (
                         <MissionCard3D
@@ -534,13 +474,15 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                           progress={completionRate}
                           status={isCompleted ? 'completed' : 'active'}
                           color={habit.hex}
+                          chartData={chartData}
+                          initialChartType="line"
                           stats={[
                             {
                               label: 'Streak',
                               value: streak > 0 ? `${streak} days` : 'Start today!',
                             },
                             {
-                              label: 'Completion',
+                              label: 'Completion Rate',
                               value: `${completionRate}%`,
                             },
                             {
@@ -548,11 +490,10 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                               value: bestDay,
                             },
                             {
-                              label: 'Total',
-                              value: `${totalCompletions} times`,
+                              label: 'Total Completions',
+                              value: `${totalCompletions}`,
                             },
                           ]}
-                          chart={chart}
                         />
                     );
                 })()}
