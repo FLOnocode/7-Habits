@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { User, Badge } from '../types';
 import { BADGES, ICON_MAP } from '../constants';
-import { Camera, Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, BrainCircuit, Droplets, Footprints } from 'lucide-react';
+import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X } from 'lucide-react';
 
 interface ProfileProps {
   user: User;
@@ -44,22 +44,6 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
     const randomSeed = Math.random().toString(36).substring(7);
     setEditAvatarSeed(randomSeed);
   };
-
-  const getSmartInsights = () => {
-      // Water: ~35ml per kg
-      const waterLiters = (user.currentWeight * 0.035).toFixed(1);
-      
-      // Steps based on Activity Level
-      let stepGoal = '10k';
-      if (user.activityLevel === 'sedentary') stepGoal = '5,000';
-      if (user.activityLevel === 'light') stepGoal = '7,500';
-      if (user.activityLevel === 'moderate') stepGoal = '10,000';
-      if (user.activityLevel === 'active') stepGoal = '12,000+';
-
-      return { waterLiters, stepGoal };
-  };
-
-  const insights = getSmartInsights();
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 bg-brand-bg dark:bg-brand-darkBg transition-colors duration-300">
@@ -181,37 +165,6 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                  </div>
                 <p className="text-[10px] text-gray-400 font-bold uppercase">Freezes</p>
             </div>
-        </div>
-        
-        {/* Smart Insights Card */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-4 text-white shadow-lg mb-6 relative overflow-hidden">
-             <div className="absolute top-0 right-0 p-3 opacity-20">
-                 <BrainCircuit size={60} />
-             </div>
-             <div className="relative z-10 text-left">
-                 <div className="flex items-center gap-2 mb-3">
-                     <BrainCircuit size={18} />
-                     <h3 className="text-sm font-bold uppercase tracking-wider">Smart Insights</h3>
-                 </div>
-                 <div className="grid grid-cols-2 gap-4">
-                     <div>
-                         <div className="flex items-center gap-1 text-blue-200 mb-1">
-                             <Droplets size={14} />
-                             <span className="text-xs font-bold">Daily Water</span>
-                         </div>
-                         <p className="text-xl font-black">{insights.waterLiters} L</p>
-                         <p className="text-[10px] opacity-80">Based on weight</p>
-                     </div>
-                     <div>
-                          <div className="flex items-center gap-1 text-indigo-200 mb-1">
-                             <Footprints size={14} />
-                             <span className="text-xs font-bold">Step Goal</span>
-                         </div>
-                         <p className="text-xl font-black">{insights.stepGoal}</p>
-                         <p className="text-[10px] opacity-80">Based on activity</p>
-                     </div>
-                 </div>
-             </div>
         </div>
 
         {/* Badges Section */}
