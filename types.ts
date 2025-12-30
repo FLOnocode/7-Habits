@@ -52,6 +52,9 @@ export interface User {
   completedOnboarding: boolean;
   joinedDate: string;
   notifications: NotificationSettings;
+  referralCode?: string;
+  referredBy?: string;
+  id: string;
 }
 
 export interface Habit {

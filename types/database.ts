@@ -31,6 +31,8 @@ export interface Database {
           custom_habit_names: Json;
           theme: string;
           integrations: Json;
+          referral_code: string | null;
+          referred_by: string | null;
         };
         Insert: {
           id: string;
@@ -53,6 +55,8 @@ export interface Database {
           custom_habit_names?: Json;
           theme?: string;
           integrations?: Json;
+          referral_code?: string | null;
+          referred_by?: string | null;
         };
         Update: {
           id?: string;
@@ -75,6 +79,8 @@ export interface Database {
           custom_habit_names?: Json;
           theme?: string;
           integrations?: Json;
+          referral_code?: string | null;
+          referred_by?: string | null;
         };
       };
       daily_logs: {

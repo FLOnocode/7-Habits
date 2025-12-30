@@ -279,6 +279,71 @@ export const supabaseService = {
     return updates;
   },
 
+  async checkReferralCodeAvailability(code: string): Promise<boolean> {
+    const { data, error } = await supabase
+      .from('users')
+      .select('referral_code')
+      .eq('referral_code', code)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data === null;
+  },
+
+  validateReferralCode(code: string): { valid: boolean; error?: string } {
+    if (!code || code.trim().length === 0) {
+      return { valid: false, error: 'Code cannot be empty' };
+    }
+
+    if (code.length < 3) {
+      return { valid: false, error: 'Code must be at least 3 characters' };
+    }
+
+    if (code.length > 20) {
+      return { valid: false, error: 'Code must be 20 characters or less' };
+    }
+
+    if (!/^[a-zA-Z0-9]+$/.test(code)) {
+      return { valid: false, error: 'Code can only contain letters and numbers' };
+    }
+
+    return { valid: true };
+  },
+
+  async updateReferralCode(userId: string, code: string): Promise<{ success: boolean; error?: string }> {
+    const validation = this.validateReferralCode(code);
+    if (!validation.valid) {
+      return { success: false, error: validation.error };
+    }
+
+    const isAvailable = await this.checkReferralCodeAvailability(code);
+    if (!isAvailable) {
+      return { success: false, error: 'This code is already taken' };
+    }
+
+    const { error } = await supabase
+      .from('users')
+      .update({ referral_code: code.toLowerCase() })
+      .eq('id', userId);
+
+    if (error) {
+      return { success: false, error: 'Failed to update referral code' };
+    }
+
+    return { success: true };
+  },
+
+  async getUserByReferralCode(code: string) {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, name')
+      .eq('referral_code', code.toLowerCase())
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
   async resetUserData(userId: string) {
     await supabase
       .from('daily_logs')

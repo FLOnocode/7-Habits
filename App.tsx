@@ -19,6 +19,7 @@ const MainApp: React.FC = () => {
   const { user: authUser } = useAuth();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState(true);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [currentView, setCurrentView] = useState<View>(View.DASHBOARD);
@@ -42,6 +43,14 @@ const MainApp: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteCode = urlParams.get('invite');
+    if (inviteCode) {
+      setReferralCode(inviteCode);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!authUser) return;
     loadUserData();
   }, [authUser]);
@@ -59,6 +68,7 @@ const MainApp: React.FC = () => {
       }
 
       const mappedUser: User = {
+        id: profile.id,
         name: profile.name,
         avatarSeed: profile.avatar_seed || 'adventurer',
         avatarBg: profile.avatar_bg || 'bg-gray-100',
@@ -90,7 +100,9 @@ const MainApp: React.FC = () => {
           soundEnabled: true,
           hapticsEnabled: true,
           reduceMotion: false
-        }
+        },
+        referralCode: profile.referral_code || undefined,
+        referredBy: profile.referred_by || undefined
       };
 
       setUser(mappedUser);
@@ -300,14 +312,24 @@ const MainApp: React.FC = () => {
         data.name || 'User'
       );
 
-      await supabaseService.updateUserProfile(authUser.id, {
+      const updates: any = {
         current_weight: data.currentWeight,
         goal_weight: data.goalWeight,
         activity_level: data.activityLevel,
         active_habits: data.activeHabits || HABITS.map(h => h.id),
         theme: data.theme || 'orange',
         last_login: todayStr,
-      });
+      };
+
+      if (referralCode) {
+        const referrer = await supabaseService.getUserByReferralCode(referralCode);
+        if (referrer) {
+          updates.referred_by = referrer.id;
+          await supabaseService.addXP(referrer.id, 50);
+        }
+      }
+
+      await supabaseService.updateUserProfile(authUser.id, updates);
 
       if (data.currentWeight) {
         await supabaseService.addWeightEntry(authUser.id, todayStr, data.currentWeight);
@@ -408,6 +430,7 @@ const MainApp: React.FC = () => {
       if (updates.goalWeight !== undefined) dbUpdates.goal_weight = updates.goalWeight;
       if (updates.activityLevel) dbUpdates.activity_level = updates.activityLevel;
       if (updates.theme) dbUpdates.theme = updates.theme;
+      if (updates.referralCode !== undefined) dbUpdates.referral_code = updates.referralCode;
 
       await supabaseService.updateUserProfile(authUser.id, dbUpdates);
       setUser(u => u ? { ...u, ...updates } : null);

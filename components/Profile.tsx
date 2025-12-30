@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { User, Badge } from '../types';
 import { BADGES, ICON_MAP } from '../constants';
-import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X } from 'lucide-react';
+import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle } from 'lucide-react';
+import { supabaseService } from '../services/supabaseService';
 
 interface ProfileProps {
   user: User;
@@ -30,6 +31,13 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
   const [editAvatarBg, setEditAvatarBg] = useState(user.avatarBg || 'bg-gray-100');
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
 
+  const [isEditingReferralCode, setIsEditingReferralCode] = useState(false);
+  const [referralCode, setReferralCode] = useState(user.referralCode || '');
+  const [referralCodeError, setReferralCodeError] = useState('');
+  const [referralCodeSuccess, setReferralCodeSuccess] = useState(false);
+  const [isCheckingCode, setIsCheckingCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const handleSave = () => {
     onUpdateUser({
       name: editName,
@@ -43,6 +51,32 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
   const handleRandomizeAvatar = () => {
     const randomSeed = Math.random().toString(36).substring(7);
     setEditAvatarSeed(randomSeed);
+  };
+
+  const handleSaveReferralCode = async () => {
+    setReferralCodeError('');
+    setReferralCodeSuccess(false);
+    setIsCheckingCode(true);
+
+    const result = await supabaseService.updateReferralCode(user.id, referralCode);
+
+    setIsCheckingCode(false);
+
+    if (result.success) {
+      setReferralCodeSuccess(true);
+      setIsEditingReferralCode(false);
+      onUpdateUser({ referralCode: referralCode.toLowerCase() });
+      setTimeout(() => setReferralCodeSuccess(false), 3000);
+    } else {
+      setReferralCodeError(result.error || 'Failed to update code');
+    }
+  };
+
+  const handleCopyReferralLink = () => {
+    const link = `${window.location.origin}/?invite=${user.referralCode}`;
+    navigator.clipboard.writeText(link);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   return (
@@ -164,6 +198,116 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                     <p className="text-2xl font-black">{user.inventory?.streakFreeze || 0}</p>
                  </div>
                 <p className="text-[10px] text-gray-400 font-bold uppercase">Freezes</p>
+            </div>
+        </div>
+
+        {/* Referral Code Section */}
+        <div className="text-left mb-6">
+            <div className="bg-white dark:bg-brand-cardDark p-4 rounded-2xl shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                        <Link2 className="text-brand-orange" size={20} />
+                        <h3 className="text-sm font-extrabold text-gray-800 dark:text-white">My Referral Code</h3>
+                    </div>
+                    {referralCodeSuccess && (
+                        <div className="flex items-center gap-1 text-green-500 text-xs font-bold animate-pop">
+                            <Check size={14} /> Saved!
+                        </div>
+                    )}
+                </div>
+
+                {!isEditingReferralCode ? (
+                    <div>
+                        {user.referralCode ? (
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <code className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg font-mono text-sm font-bold text-brand-orange flex-1">
+                                        {user.referralCode}
+                                    </code>
+                                    <button
+                                        onClick={() => setIsEditingReferralCode(true)}
+                                        className="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                                        title="Edit code"
+                                    >
+                                        <Edit2 size={16} className="text-gray-600 dark:text-gray-300" />
+                                    </button>
+                                </div>
+                                <button
+                                    onClick={handleCopyReferralLink}
+                                    className="w-full bg-brand-orange/10 text-brand-orange font-bold py-2 rounded-lg hover:bg-brand-orange/20 transition-colors flex items-center justify-center gap-2"
+                                >
+                                    {copiedLink ? (
+                                        <>
+                                            <Check size={16} /> Copied!
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Link2 size={16} /> Copy Invite Link
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                onClick={() => setIsEditingReferralCode(true)}
+                                className="w-full bg-brand-orange text-white font-bold py-3 rounded-lg hover:bg-brand-dark transition-colors"
+                            >
+                                Create My Code
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <div className="space-y-3 animate-pop">
+                        <div>
+                            <input
+                                type="text"
+                                value={referralCode}
+                                onChange={(e) => {
+                                    setReferralCode(e.target.value);
+                                    setReferralCodeError('');
+                                }}
+                                placeholder="e.g., flo, marie2024"
+                                className="w-full bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 focus:border-brand-orange outline-none px-3 py-2 rounded-lg font-mono text-sm text-gray-800 dark:text-white"
+                                maxLength={20}
+                            />
+                            <p className="text-xs text-gray-400 mt-1">3-20 characters, letters and numbers only</p>
+                        </div>
+
+                        {referralCodeError && (
+                            <div className="flex items-center gap-2 text-red-500 text-xs font-bold animate-pop">
+                                <AlertCircle size={14} /> {referralCodeError}
+                            </div>
+                        )}
+
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => {
+                                    setIsEditingReferralCode(false);
+                                    setReferralCode(user.referralCode || '');
+                                    setReferralCodeError('');
+                                }}
+                                className="flex-1 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSaveReferralCode}
+                                disabled={isCheckingCode || !referralCode}
+                                className="flex-1 bg-brand-orange text-white font-bold py-2 rounded-lg hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                            >
+                                {isCheckingCode ? (
+                                    <>
+                                        <RefreshCw size={16} className="animate-spin" /> Checking...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save size={16} /> Save
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
 
