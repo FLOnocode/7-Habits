@@ -22,7 +22,7 @@ interface Stat {
   value: string;
 }
 
-export type ChartType = 'line' | 'bar' | 'radial' | 'doughnut';
+export type ChartType = 'line' | 'bar' | 'doughnut';
 
 interface ChartData {
   type: 'trend' | 'weekly' | 'completion';
@@ -67,138 +67,149 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
     switch (chartType) {
       case 'line':
         return (
-          <ResponsiveContainer width="100%" height={160}>
-            <LineChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={`${color}40`} />
-              <XAxis
-                dataKey="name"
-                tick={{ fontSize: 12 }}
-                stroke={`${color}80`}
-              />
-              <YAxis
-                tick={{ fontSize: 12 }}
-                stroke={`${color}80`}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: color,
-                  border: 'none',
-                  borderRadius: '8px',
-                  color: 'white',
-                }}
-                formatter={(value) => [`${value}%`, 'Rate']}
-              />
-              <Line
-                type="monotone"
-                dataKey="value"
-                stroke={color}
-                strokeWidth={3}
-                dot={{ fill: color, r: 5 }}
-                activeDot={{ r: 7 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <div>
+            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Tendance sur 7 jours</h4>
+            <ResponsiveContainer width="100%" height={140}>
+              <LineChart data={data} margin={{ top: 5, right: 10, left: -30, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  stroke="#9ca3af"
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  ticks={[0, 1]}
+                  tickFormatter={(value) => value === 1 ? 'Fait' : 'Manqué'}
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  stroke="#9ca3af"
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1f2937',
+                    border: 'none',
+                    borderRadius: '8px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '8px 12px',
+                  }}
+                  formatter={(value) => [value === 1 ? 'Complété' : 'Manqué', '']}
+                  labelFormatter={(label) => `Jour: ${label}`}
+                />
+                <Line
+                  type="stepAfter"
+                  dataKey="value"
+                  stroke={color}
+                  strokeWidth={3}
+                  dot={{ fill: color, r: 6, strokeWidth: 2, stroke: 'white' }}
+                  activeDot={{ r: 8 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         );
 
       case 'bar':
         return (
-          <ResponsiveContainer width="100%" height={160}>
-            <BarChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={`${color}40`} />
-              <XAxis
-                dataKey="name"
-                tick={{ fontSize: 12 }}
-                stroke={`${color}80`}
-              />
-              <YAxis
-                tick={{ fontSize: 12 }}
-                stroke={`${color}80`}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: color,
-                  border: 'none',
-                  borderRadius: '8px',
-                  color: 'white',
-                }}
-                formatter={(value) => [value === 1 ? 'Completed' : 'Missed', 'Status']}
-              />
-              <Bar dataKey="value" radius={[8, 8, 0, 0]}>
-                {data.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.value === 1 ? color : '#e5e7eb'}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        );
-
-      case 'radial':
-        return (
-          <ResponsiveContainer width="100%" height={180}>
-            <RadialBarChart
-              cx="50%"
-              cy="50%"
-              innerRadius="40%"
-              outerRadius="80%"
-              data={data}
-              startAngle={90}
-              endAngle={-270}
-            >
-              <RadialBar
-                background
-                dataKey="value"
-                cornerRadius={10}
-                fill={color}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: color,
-                  border: 'none',
-                  borderRadius: '8px',
-                  color: 'white',
-                }}
-                formatter={(value) => [`${value}%`, 'Progress']}
-              />
-            </RadialBarChart>
-          </ResponsiveContainer>
+          <div>
+            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Complétions de la semaine</h4>
+            <ResponsiveContainer width="100%" height={140}>
+              <BarChart data={data} margin={{ top: 5, right: 10, left: -30, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  stroke="#9ca3af"
+                />
+                <YAxis
+                  domain={[0, 1]}
+                  ticks={[0, 1]}
+                  tickFormatter={(value) => value === 1 ? 'Fait' : 'Non'}
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  stroke="#9ca3af"
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1f2937',
+                    border: 'none',
+                    borderRadius: '8px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '8px 12px',
+                  }}
+                  formatter={(value) => [value === 1 ? 'Complété' : 'Manqué', '']}
+                  labelFormatter={(label) => `${label}`}
+                />
+                <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                  {data.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={entry.value === 1 ? color : '#e5e7eb'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         );
 
       case 'doughnut':
+        const completed = data.filter((d: any) => d.value === 1).length;
+        const total = data.length;
+        const completionPercent = Math.round((completed / total) * 100);
+        const pieData = [
+          { name: 'Complété', value: completed, fill: color },
+          { name: 'Restant', value: total - completed, fill: '#e5e7eb' },
+        ];
+
         return (
-          <ResponsiveContainer width="100%" height={180}>
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={40}
-                outerRadius={70}
-                paddingAngle={2}
-                dataKey="value"
-                label={({ name, value }) => `${name}: ${value}%`}
-                labelLine={false}
-              >
-                {data.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={index === 0 ? color : `${color}40`}
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: color,
-                  border: 'none',
-                  borderRadius: '8px',
-                  color: 'white',
-                }}
-                formatter={(value) => `${value}%`}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          <div>
+            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 uppercase">Résumé de la semaine</h4>
+            <ResponsiveContainer width="100%" height={160}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={45}
+                  outerRadius={65}
+                  paddingAngle={3}
+                  dataKey="value"
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1f2937',
+                    border: 'none',
+                    borderRadius: '8px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '8px 12px',
+                  }}
+                  formatter={(value) => [`${value} jour${value > 1 ? 's' : ''}`, '']}
+                />
+                <text
+                  x="50%"
+                  y="50%"
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  style={{
+                    fontSize: '24px',
+                    fontWeight: 'bold',
+                    fill: color,
+                  }}
+                >
+                  {completionPercent}%
+                </text>
+              </PieChart>
+            </ResponsiveContainer>
+            <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-2">
+              {completed} sur {total} jours complétés
+            </p>
+          </div>
         );
 
       default:
@@ -269,25 +280,52 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
             </div>
 
             {/* Chart Type Selector */}
-            <div className="mb-6 flex gap-2 justify-center flex-wrap">
-              {(['line', 'bar', 'radial', 'doughnut'] as ChartType[]).map((type) => (
-                <button
-                  key={type}
-                  onClick={() => handleChartTypeChange(type)}
-                  className={`
-                    px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all duration-200
-                    ${chartType === type
-                      ? 'text-white shadow-lg'
-                      : 'bg-white/40 text-gray-700 dark:text-gray-300 hover:bg-white/60'
-                    }
-                  `}
-                  style={{
-                    backgroundColor: chartType === type ? color : undefined,
-                  }}
-                >
-                  {type === 'doughnut' ? '◯' : type.charAt(0).toUpperCase() + type.slice(1)}
-                </button>
-              ))}
+            <div className="mb-6 flex gap-3 justify-center">
+              <button
+                onClick={() => handleChartTypeChange('line')}
+                className={`
+                  flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+                  ${chartType === 'line'
+                    ? 'text-white shadow-lg scale-105'
+                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                  }
+                `}
+                style={{
+                  backgroundColor: chartType === 'line' ? color : undefined,
+                }}
+              >
+                Tendance
+              </button>
+              <button
+                onClick={() => handleChartTypeChange('bar')}
+                className={`
+                  flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+                  ${chartType === 'bar'
+                    ? 'text-white shadow-lg scale-105'
+                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                  }
+                `}
+                style={{
+                  backgroundColor: chartType === 'bar' ? color : undefined,
+                }}
+              >
+                Barres
+              </button>
+              <button
+                onClick={() => handleChartTypeChange('doughnut')}
+                className={`
+                  flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+                  ${chartType === 'doughnut'
+                    ? 'text-white shadow-lg scale-105'
+                    : 'bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-300 hover:bg-white/70'
+                  }
+                `}
+                style={{
+                  backgroundColor: chartType === 'doughnut' ? color : undefined,
+                }}
+              >
+                Résumé
+              </button>
             </div>
           </>
         )}

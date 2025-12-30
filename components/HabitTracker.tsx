@@ -454,17 +454,11 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                     const stats = getMissionStats(selectedMissionId);
                     if (!stats) return null;
 
-                    const { habit, streak, completionRate, weeklyData, weeklyTrend, bestDay, totalCompletions, isCompleted } = stats;
-
-                    // Prepare data for different chart types
-                    const completionData = [
-                      { name: 'Completed', value: completionRate },
-                      { name: 'Remaining', value: 100 - completionRate },
-                    ];
+                    const { habit, streak, completionRate, weeklyData, bestDay, totalCompletions, isCompleted } = stats;
 
                     const chartData = {
-                      type: 'trend' as const,
-                      data: weeklyTrend.length > 0 ? weeklyTrend : weeklyData,
+                      type: 'weekly' as const,
+                      data: weeklyData,
                     };
 
                     return (
@@ -475,22 +469,22 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                           status={isCompleted ? 'completed' : 'active'}
                           color={habit.hex}
                           chartData={chartData}
-                          initialChartType="line"
+                          initialChartType="bar"
                           stats={[
                             {
-                              label: 'Streak',
-                              value: streak > 0 ? `${streak} days` : 'Start today!',
+                              label: 'Série',
+                              value: streak > 0 ? `${streak} jours` : 'Commencer!',
                             },
                             {
-                              label: 'Completion Rate',
+                              label: 'Taux',
                               value: `${completionRate}%`,
                             },
                             {
-                              label: 'Best Day',
-                              value: bestDay,
+                              label: 'Meilleur jour',
+                              value: bestDay === 'N/A' ? 'N/A' : bestDay.substring(0, 3),
                             },
                             {
-                              label: 'Total Completions',
+                              label: 'Total',
                               value: `${totalCompletions}`,
                             },
                           ]}
