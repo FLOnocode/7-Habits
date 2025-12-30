@@ -3,6 +3,17 @@ import React, { useState, useMemo } from 'react';
 import { HABITS, ICON_MAP, MOTIVATIONAL_QUOTES } from '../constants';
 import { User, HistoryEntry } from '../types';
 import { Check, Share2, Copy, FileText, X, Save, BarChart3 } from 'lucide-react';
+import MissionCard3D from './MissionCard3D';
+import {
+  RadialBarChart,
+  RadialBar,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
 
 interface HabitTrackerProps {
   user: User;
@@ -66,6 +77,88 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
   };
 
   const greeting = getGreeting();
+
+  // Calculate mission statistics
+  const getMissionStats = (habitId: string) => {
+    const habit = HABITS.find(h => h.id === habitId);
+    if (!habit) return null;
+
+    const streak = habitStreaks[habitId] || 0;
+    const isCompleted = completedHabits.includes(habitId);
+
+    // Calculate completion rate from last 30 days
+    const last30Days = history.slice(-30);
+    const completionCount = last30Days.filter(entry =>
+      entry.completedHabits.includes(habitId)
+    ).length;
+    const completionRate = last30Days.length > 0
+      ? Math.round((completionCount / last30Days.length) * 100)
+      : 0;
+
+    // Get weekly data for bar chart (last 7 days)
+    const last7Days = history.slice(-7);
+    const weeklyData = last7Days.map(entry => {
+      const date = new Date(entry.date);
+      return {
+        name: date.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        value: entry.completedHabits.includes(habitId) ? 1 : 0,
+      };
+    });
+
+    // Add current day if not in history yet
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    const hasToday = last7Days.some(entry => entry.date === todayStr);
+    if (!hasToday) {
+      const today = new Date();
+      weeklyData.push({
+        name: today.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        value: isCompleted ? 1 : 0,
+      });
+    }
+
+    // Get last 4 weeks trend data
+    const last28Days = history.slice(-28);
+    const weeklyTrend = [];
+    for (let i = 0; i < 4; i++) {
+      const weekStart = i * 7;
+      const weekEnd = weekStart + 7;
+      const weekData = last28Days.slice(weekStart, weekEnd);
+      const weekCompletion = weekData.filter(entry =>
+        entry.completedHabits.includes(habitId)
+      ).length;
+      weeklyTrend.push({
+        name: `W${i + 1}`,
+        value: Math.round((weekCompletion / 7) * 100),
+      });
+    }
+
+    // Find best day of week
+    const dayStats: Record<string, number> = {};
+    last30Days.forEach(entry => {
+      if (entry.completedHabits.includes(habitId)) {
+        const date = new Date(entry.date);
+        const day = date.toLocaleDateString('en-US', { weekday: 'long' });
+        dayStats[day] = (dayStats[day] || 0) + 1;
+      }
+    });
+    const bestDay = Object.entries(dayStats).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A';
+
+    // Calculate total completions
+    const totalCompletions = history.filter(entry =>
+      entry.completedHabits.includes(habitId)
+    ).length;
+
+    return {
+      habit,
+      streak,
+      completionRate,
+      weeklyData,
+      weeklyTrend,
+      bestDay,
+      totalCompletions,
+      isCompleted,
+    };
+  };
 
   // Mini Calendar Data (Current Week Mon-Sun)
   const getMiniCalendarData = () => {
@@ -348,61 +441,134 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
 
       {/* 3D Mission Modal */}
       {selectedMissionId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-pop p-6">
-            <div className="bg-white dark:bg-brand-cardDark w-full max-w-md rounded-3xl p-8 shadow-2xl relative">
-                <button onClick={() => setSelectedMissionId(null)} className="absolute top-4 right-4 bg-gray-100 dark:bg-gray-700 p-2 rounded-full text-gray-500 hover:text-gray-700">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-pop p-6 overflow-y-auto">
+            <div className="w-full max-w-lg my-8">
+                <button
+                  onClick={() => setSelectedMissionId(null)}
+                  className="absolute top-4 right-4 bg-white/90 dark:bg-gray-800/90 p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-800 shadow-lg z-10"
+                >
                     <X size={20} />
                 </button>
 
                 {(() => {
-                    const mission = HABITS.find(h => h.id === selectedMissionId);
-                    if (!mission) return null;
+                    const stats = getMissionStats(selectedMissionId);
+                    if (!stats) return null;
 
-                    const MissionIcon = ICON_MAP[mission.iconName];
-                    const isCompleted = completedHabits.includes(mission.id);
+                    const { habit, streak, completionRate, weeklyData, weeklyTrend, bestDay, totalCompletions, isCompleted } = stats;
+
+                    // Determine chart based on data
+                    let chart: React.ReactNode = null;
+
+                    if (weeklyTrend.length >= 3) {
+                      // Show line chart for trends
+                      chart = (
+                        <ResponsiveContainer width="100%" height={120}>
+                          <LineChart data={weeklyTrend}>
+                            <Line
+                              type="monotone"
+                              dataKey="value"
+                              stroke={habit.hex}
+                              strokeWidth={3}
+                              dot={{
+                                fill: habit.hex,
+                                r: 4,
+                              }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      );
+                    } else if (weeklyData.length > 0) {
+                      // Show bar chart for weekly data
+                      chart = (
+                        <ResponsiveContainer width="100%" height={120}>
+                          <BarChart data={weeklyData}>
+                            <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                              {weeklyData.map((entry, index) => (
+                                <Cell
+                                  key={`cell-${index}`}
+                                  fill={entry.value === 1 ? habit.hex : '#e5e7eb'}
+                                />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      );
+                    }
+
+                    // Add radial chart if completion rate is meaningful
+                    if (completionRate > 0 && !chart) {
+                      const radialData = [
+                        {
+                          name: 'Progress',
+                          value: completionRate,
+                          fill: habit.hex,
+                        },
+                      ];
+
+                      chart = (
+                        <ResponsiveContainer width="100%" height={150}>
+                          <RadialBarChart
+                            cx="50%"
+                            cy="50%"
+                            innerRadius="60%"
+                            outerRadius="90%"
+                            data={radialData}
+                            startAngle={90}
+                            endAngle={-270}
+                          >
+                            <RadialBar
+                              background
+                              dataKey="value"
+                              cornerRadius={10}
+                              fill={habit.hex}
+                            />
+                          </RadialBarChart>
+                        </ResponsiveContainer>
+                      );
+                    }
 
                     return (
-                        <div className="flex flex-col items-center text-center">
-                            <div
-                                className={`
-                                    w-24 h-24 rounded-2xl flex items-center justify-center mb-6
-                                    transition-all duration-300 shadow-lg
-                                    ${isCompleted ? 'shadow-xl' : 'shadow-md'}
-                                `}
-                                style={{ backgroundColor: mission.hex }}
-                            >
-                                <MissionIcon size={48} className="text-white" strokeWidth={2} />
-                            </div>
-
-                            <h2 className="text-2xl font-extrabold text-gray-800 dark:text-white mb-2">
-                                {mission.title}
-                            </h2>
-
-                            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                                {mission.description}
-                            </p>
-
-                            <div className="w-full mt-6">
-                                <button
-                                    onClick={() => {
-                                        onToggleHabit(mission.id);
-                                        setSelectedMissionId(null);
-                                    }}
-                                    className={`
-                                        w-full font-bold py-3 px-6 rounded-xl shadow-lg transition-all duration-300
-                                        ${isCompleted
-                                            ? 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-                                            : 'text-white hover:shadow-xl'
-                                        }
-                                    `}
-                                    style={{ backgroundColor: isCompleted ? undefined : mission.hex }}
-                                >
-                                    {isCompleted ? 'Mark as Incomplete' : 'Complete Mission'}
-                                </button>
-                            </div>
-                        </div>
+                        <MissionCard3D
+                          title={user.customHabitNames?.[habit.id] || habit.title}
+                          description={habit.description}
+                          progress={completionRate}
+                          status={isCompleted ? 'completed' : 'active'}
+                          color={habit.hex}
+                          stats={[
+                            {
+                              label: 'Streak',
+                              value: streak > 0 ? `${streak} days` : 'Start today!',
+                            },
+                            {
+                              label: 'Completion',
+                              value: `${completionRate}%`,
+                            },
+                            {
+                              label: 'Best Day',
+                              value: bestDay,
+                            },
+                            {
+                              label: 'Total',
+                              value: `${totalCompletions} times`,
+                            },
+                          ]}
+                          chart={chart}
+                        />
                     );
                 })()}
+
+                {/* Action Button */}
+                <div className="mt-6">
+                    <button
+                        onClick={() => {
+                            onToggleHabit(selectedMissionId);
+                            setSelectedMissionId(null);
+                        }}
+                        className="w-full bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-200 dark:border-gray-700"
+                    >
+                        {completedHabits.includes(selectedMissionId) ? 'Mark as Incomplete' : 'Complete Mission'}
+                    </button>
+                </div>
             </div>
         </div>
       )}
