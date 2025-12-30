@@ -46,7 +46,7 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
 
   const handleShare = async () => {
     const text = `🔥 I've crushed ${completedHabits.length}/${activeHabits.length} daily habits on 7Habits today! My current streak: ${user.streak} days. Can you beat me? 💪 #7HabitsApp`;
-    
+
     if (navigator.share) {
         try {
             await navigator.share({
@@ -60,7 +60,7 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
         // Fallback for desktop
         navigator.clipboard.writeText(text);
         setShowShareToast(true);
-        setTimeout(() => setShowShareToast(false), 2000);
+        setTimeout(() => setShowShareToast(false), 3500);
     }
   };
   
