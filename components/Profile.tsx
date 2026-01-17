@@ -438,9 +438,9 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
             </div>
         </div>
 
-        <button 
+        <button
             onClick={onOpenSettings}
-            className="w-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-4 rounded-xl mb-4 flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-gradient-to-r from-brand-orange to-orange-500 hover:from-orange-600 hover:to-orange-600 text-white font-bold py-4 rounded-xl mb-4 flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
         >
             <SettingsIcon size={20} /> Settings
         </button>
