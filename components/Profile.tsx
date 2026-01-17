@@ -188,7 +188,7 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
         </div>
       </div>
 
-      <div className="px-6 text-center">
+      <div className="px-6 text-center pt-8">
         {!isEditing ? (
             <div className="mb-6">
                 <h1 className="text-2xl font-extrabold text-gray-800 dark:text-white flex justify-center items-center gap-2">
