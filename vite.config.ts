@@ -18,6 +18,19 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'vendor': ['react', 'react-dom'],
+              'charts': ['recharts'],
+              'icons': ['lucide-react'],
+              'supabase': ['@supabase/supabase-js']
+            }
+          }
+        },
+        chunkSizeWarningLimit: 1000
       }
     };
 });
