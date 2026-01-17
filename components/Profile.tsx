@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { User, Badge } from '../types';
 import { BADGES, ICON_MAP } from '../constants';
-import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle } from 'lucide-react';
+import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle, Target } from 'lucide-react';
 import { supabaseService } from '../services/supabaseService';
 
 interface ProfileProps {
@@ -26,10 +26,13 @@ const AVATAR_COLORS = [
 const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSettings }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(user.name);
-  const [editGoal, setEditGoal] = useState(user.goalWeight.toString());
   const [editAvatarSeed, setEditAvatarSeed] = useState(user.avatarSeed || user.name);
   const [editAvatarBg, setEditAvatarBg] = useState(user.avatarBg || 'bg-gray-100');
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
+
+  const [isEditingGoalWeight, setIsEditingGoalWeight] = useState(false);
+  const [goalWeightInput, setGoalWeightInput] = useState(user.goalWeight.toString());
+  const [goalWeightError, setGoalWeightError] = useState('');
 
   const [isEditingReferralCode, setIsEditingReferralCode] = useState(false);
   const [referralCode, setReferralCode] = useState(user.referralCode || '');
@@ -41,11 +44,23 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
   const handleSave = () => {
     onUpdateUser({
       name: editName,
-      goalWeight: Number(editGoal),
       avatarSeed: editAvatarSeed,
       avatarBg: editAvatarBg
     });
     setIsEditing(false);
+  };
+
+  const handleSaveGoalWeight = () => {
+    setGoalWeightError('');
+    const weight = Number(goalWeightInput);
+
+    if (!goalWeightInput || isNaN(weight) || weight <= 0) {
+      setGoalWeightError('Please enter a valid weight');
+      return;
+    }
+
+    onUpdateUser({ goalWeight: weight });
+    setIsEditingGoalWeight(false);
   };
 
   const handleRandomizeAvatar = () => {
@@ -156,15 +171,6 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                     <p className="text-[10px] text-gray-400 mt-1 italic">Level up to unlock new colors!</p>
                 </div>
 
-                <div className="text-left mb-6">
-                    <label className="text-xs font-bold text-gray-400 uppercase">Goal Weight (kg)</label>
-                    <input 
-                        type="number"
-                        className="w-full border-b-2 border-brand-orange/20 focus:border-brand-orange outline-none py-2 text-lg font-bold text-gray-800 dark:text-white bg-transparent"
-                        value={editGoal}
-                        onChange={(e) => setEditGoal(e.target.value)}
-                    />
-                </div>
                 <div className="flex gap-2">
                     <button 
                         onClick={() => setIsEditing(false)}
@@ -198,6 +204,86 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                     <p className="text-2xl font-black">{user.inventory?.streakFreeze || 0}</p>
                  </div>
                 <p className="text-[10px] text-gray-400 font-bold uppercase">Freezes</p>
+            </div>
+        </div>
+
+        {/* Goal Weight Section */}
+        <div className="text-left mb-6">
+            <div className="bg-white dark:bg-brand-cardDark p-4 rounded-2xl shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                        <Target className="text-brand-orange" size={20} />
+                        <h3 className="text-sm font-extrabold text-gray-800 dark:text-white">Goal Weight</h3>
+                    </div>
+                </div>
+
+                {!isEditingGoalWeight ? (
+                    <div className="space-y-3">
+                        <div className="bg-brand-orange/10 dark:bg-brand-orange/20 px-4 py-3 rounded-lg">
+                            <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase mb-1">Target</p>
+                            <p className="text-3xl font-black text-brand-orange">{user.goalWeight} kg</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div className="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-lg">
+                                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">Current</p>
+                                <p className="font-black text-gray-800 dark:text-white">{user.currentWeight} kg</p>
+                            </div>
+                            <div className="bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-lg">
+                                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">To Go</p>
+                                <p className="font-black text-gray-800 dark:text-white">{Math.abs(user.goalWeight - user.currentWeight).toFixed(1)} kg</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setIsEditingGoalWeight(true)}
+                            className="w-full bg-brand-orange/10 text-brand-orange font-bold py-2 rounded-lg hover:bg-brand-orange/20 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <Edit2 size={16} /> Change Goal
+                        </button>
+                    </div>
+                ) : (
+                    <div className="space-y-3 animate-pop">
+                        <div>
+                            <label className="text-xs font-bold text-gray-400 uppercase block mb-2">New Goal Weight (kg)</label>
+                            <input
+                                type="number"
+                                value={goalWeightInput}
+                                onChange={(e) => {
+                                    setGoalWeightInput(e.target.value);
+                                    setGoalWeightError('');
+                                }}
+                                placeholder="e.g., 70"
+                                className="w-full bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 focus:border-brand-orange outline-none px-3 py-2 rounded-lg text-lg font-bold text-gray-800 dark:text-white"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">Enter a positive number</p>
+                        </div>
+
+                        {goalWeightError && (
+                            <div className="flex items-center gap-2 text-red-500 text-xs font-bold animate-pop">
+                                <AlertCircle size={14} /> {goalWeightError}
+                            </div>
+                        )}
+
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => {
+                                    setIsEditingGoalWeight(false);
+                                    setGoalWeightInput(user.goalWeight.toString());
+                                    setGoalWeightError('');
+                                }}
+                                className="flex-1 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSaveGoalWeight}
+                                disabled={!goalWeightInput}
+                                className="flex-1 bg-brand-orange text-white font-bold py-2 rounded-lg hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                            >
+                                <Save size={16} /> Save Goal
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
 
