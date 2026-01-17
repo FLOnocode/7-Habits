@@ -403,19 +403,35 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
             <div className="grid grid-cols-4 gap-2">
                  {badges.map((badge) => {
                     const Icon = ICON_MAP[badge.icon];
+                    const bgColorMap: Record<string, string> = {
+                      'text-orange-500': 'bg-orange-100 dark:bg-orange-900/30',
+                      'text-blue-500': 'bg-blue-100 dark:bg-blue-900/30',
+                      'text-yellow-500': 'bg-yellow-100 dark:bg-yellow-900/30',
+                      'text-red-500': 'bg-red-100 dark:bg-red-900/30',
+                      'text-purple-500': 'bg-purple-100 dark:bg-purple-900/30',
+                      'text-green-500': 'bg-green-100 dark:bg-green-900/30',
+                    };
+                    const bgClass = bgColorMap[badge.color] || 'bg-gray-100 dark:bg-gray-800';
+
                     return (
-                        <button 
+                        <button
                             key={badge.id}
                             onClick={() => setSelectedBadge(badge)}
-                            className={`aspect-square rounded-xl flex items-center justify-center border-2 transition-all ${
-                                badge.unlocked 
-                                ? 'bg-white dark:bg-brand-cardDark border-transparent shadow-sm hover:scale-105 active:scale-95' 
-                                : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 opacity-50'
+                            className={`aspect-square rounded-xl flex items-center justify-center border-2 transition-all relative group ${
+                                badge.unlocked
+                                ? `${bgClass} border-transparent shadow-md hover:shadow-lg hover:scale-105 active:scale-95`
+                                : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 opacity-60 hover:opacity-75'
                             }`}
                         >
-                            <div className={badge.unlocked ? badge.color : 'text-gray-300 dark:text-gray-600'}>
-                                {badge.unlocked ? <Icon size={24} /> : <Lock size={20} />}
+                            <div className={badge.unlocked ? badge.color : 'text-gray-400 dark:text-gray-500'}>
+                                <Icon size={24} strokeWidth={2} />
                             </div>
+
+                            {!badge.unlocked && (
+                                <div className="absolute inset-0 rounded-xl flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-all">
+                                    <Lock size={16} className="text-white" />
+                                </div>
+                            )}
                         </button>
                     );
                  })}
