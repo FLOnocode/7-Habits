@@ -137,9 +137,9 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
 
   return (
     <div className="flex-1 overflow-y-auto pb-24 bg-brand-bg dark:bg-brand-darkBg transition-colors duration-300">
-      <div className="relative bg-brand-orange h-48 rounded-b-[3rem] mb-16 transition-colors duration-500">
-        <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
-            <div className="relative">
+      <div className="relative bg-brand-orange h-48 rounded-b-[3rem] mb-16 transition-colors duration-500 overflow-visible">
+        <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 z-10">
+            <div className="relative group">
                 <div className={`w-32 h-32 rounded-full p-1 shadow-xl transition-colors duration-300 ${isEditing ? 'bg-white' : 'bg-white dark:bg-brand-cardDark'}`}>
                     <div className={`w-full h-full rounded-full overflow-hidden ${editAvatarUrl ? '' : isEditing ? editAvatarBg : user.avatarBg}`}>
                         <img
@@ -150,7 +150,7 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                     </div>
                 </div>
                 {isEditing && (
-                    <div className="absolute bottom-0 flex gap-2">
+                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
                         <button
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isUploadingAvatar}
@@ -172,7 +172,7 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                 {!isEditing && (
                     <button
                         onClick={() => setIsEditing(true)}
-                        className="absolute bottom-0 right-0 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
+                        className="absolute -bottom-3 -right-3 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
                     >
                         <Edit2 size={16} />
                     </button>
