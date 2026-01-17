@@ -209,7 +209,7 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                 
                 <div className="text-left mb-4">
                     <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Avatar Background</label>
-                    <div className="flex gap-2 justify-between overflow-x-auto pb-2 hide-scrollbar">
+                    <div className="flex gap-3 justify-center overflow-x-auto pb-2 hide-scrollbar px-4">
                         {AVATAR_COLORS.map(color => {
                             const isLocked = user.level < color.level;
                             return (
