@@ -172,7 +172,7 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                 {!isEditing && (
                     <button
                         onClick={() => setIsEditing(true)}
-                        className="absolute -bottom-3 -right-3 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
+                        className="absolute -bottom-1 -right-1 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
                     >
                         <Edit2 size={16} />
                     </button>
