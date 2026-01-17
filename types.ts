@@ -33,6 +33,7 @@ export interface User {
   name: string;
   avatarSeed: string;
   avatarBg: string; // New: Background color for avatar
+  avatarUrl?: string; // New: URL to uploaded avatar image
   currentWeight: number;
   goalWeight: number;
   activityLevel: ActivityLevel; // New: US-001

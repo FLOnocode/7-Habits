@@ -1,8 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { User, Badge } from '../types';
 import { BADGES, ICON_MAP } from '../constants';
-import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle, Target } from 'lucide-react';
+import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle, Target, ImagePlus, Loader } from 'lucide-react';
 import { supabaseService } from '../services/supabaseService';
 
 interface ProfileProps {
@@ -24,10 +24,12 @@ const AVATAR_COLORS = [
 ];
 
 const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSettings }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(user.name);
   const [editAvatarSeed, setEditAvatarSeed] = useState(user.avatarSeed || user.name);
   const [editAvatarBg, setEditAvatarBg] = useState(user.avatarBg || 'bg-gray-100');
+  const [editAvatarUrl, setEditAvatarUrl] = useState(user.avatarUrl || '');
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
 
   const [isEditingGoalWeight, setIsEditingGoalWeight] = useState(false);
@@ -41,13 +43,57 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
   const [isCheckingCode, setIsCheckingCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
   const handleSave = () => {
     onUpdateUser({
       name: editName,
       avatarSeed: editAvatarSeed,
-      avatarBg: editAvatarBg
+      avatarBg: editAvatarBg,
+      avatarUrl: editAvatarUrl || undefined
     });
     setIsEditing(false);
+  };
+
+  const handleAvatarUpload = async (file: File) => {
+    setIsUploadingAvatar(true);
+    setUploadError('');
+
+    const result = await supabaseService.uploadAvatarImage(user.id, file);
+
+    if (result.success && result.url) {
+      setEditAvatarUrl(result.url);
+      setUploadError('');
+    } else {
+      setUploadError(result.error || 'Failed to upload image');
+    }
+
+    setIsUploadingAvatar(false);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleAvatarUpload(file);
+    }
+  };
+
+  const handleRemoveAvatarImage = async () => {
+    setIsUploadingAvatar(true);
+    const result = await supabaseService.removeAvatarImage(user.id);
+    if (result.success) {
+      setEditAvatarUrl('');
+      setUploadError('');
+    } else {
+      setUploadError(result.error || 'Failed to remove avatar');
+    }
+    setIsUploadingAvatar(false);
+  };
+
+  const handleRandomizeAvatar = () => {
+    const randomSeed = Math.random().toString(36).substring(7);
+    setEditAvatarSeed(randomSeed);
   };
 
   const handleSaveGoalWeight = () => {
@@ -61,11 +107,6 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
 
     onUpdateUser({ goalWeight: weight });
     setIsEditingGoalWeight(false);
-  };
-
-  const handleRandomizeAvatar = () => {
-    const randomSeed = Math.random().toString(36).substring(7);
-    setEditAvatarSeed(randomSeed);
   };
 
   const handleSaveReferralCode = async () => {
@@ -100,30 +141,49 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
         <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
             <div className="relative">
                 <div className={`w-32 h-32 rounded-full p-1 shadow-xl transition-colors duration-300 ${isEditing ? 'bg-white' : 'bg-white dark:bg-brand-cardDark'}`}>
-                    <div className={`w-full h-full rounded-full overflow-hidden ${isEditing ? editAvatarBg : user.avatarBg}`}>
-                        <img 
-                            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${isEditing ? editAvatarSeed : user.avatarSeed}`} 
-                            alt="Avatar" 
-                            className="w-full h-full"
+                    <div className={`w-full h-full rounded-full overflow-hidden ${editAvatarUrl ? '' : isEditing ? editAvatarBg : user.avatarBg}`}>
+                        <img
+                            src={editAvatarUrl ? editAvatarUrl : `https://api.dicebear.com/7.x/avataaars/svg?seed=${isEditing ? editAvatarSeed : user.avatarSeed}`}
+                            alt="Avatar"
+                            className="w-full h-full object-cover"
                         />
                     </div>
                 </div>
-                {isEditing ? (
-                    <button 
-                        onClick={handleRandomizeAvatar}
-                        className="absolute bottom-0 right-0 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
-                        title="Randomize Look"
-                    >
-                        <RefreshCw size={16} />
-                    </button>
-                ) : (
-                    <button 
+                {isEditing && (
+                    <div className="absolute bottom-0 flex gap-2">
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploadingAvatar}
+                            className="bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Upload Image"
+                        >
+                            {isUploadingAvatar ? <Loader size={16} className="animate-spin" /> : <ImagePlus size={16} />}
+                        </button>
+                        <button
+                            onClick={handleRandomizeAvatar}
+                            disabled={isUploadingAvatar}
+                            className="bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Randomize Look"
+                        >
+                            <RefreshCw size={16} />
+                        </button>
+                    </div>
+                )}
+                {!isEditing && (
+                    <button
                         onClick={() => setIsEditing(true)}
                         className="absolute bottom-0 right-0 bg-gray-800 text-white p-2 rounded-full shadow-lg hover:bg-gray-700 transition-colors"
                     >
                         <Edit2 size={16} />
                     </button>
                 )}
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                />
             </div>
         </div>
       </div>
@@ -170,6 +230,24 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                     </div>
                     <p className="text-[10px] text-gray-400 mt-1 italic">Level up to unlock new colors!</p>
                 </div>
+
+                {uploadError && (
+                    <div className="flex items-center gap-2 text-red-500 text-xs font-bold animate-pop mb-4">
+                        <AlertCircle size={14} /> {uploadError}
+                    </div>
+                )}
+
+                {editAvatarUrl && (
+                    <div className="mb-4">
+                        <button
+                            onClick={handleRemoveAvatarImage}
+                            disabled={isUploadingAvatar}
+                            className="w-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold py-2 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Remove Avatar Image
+                        </button>
+                    </div>
+                )}
 
                 <div className="flex gap-2">
                     <button 

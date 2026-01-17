@@ -11,6 +11,7 @@ export const useUser = (authUserId: string | undefined) => {
       if (updates.name) dbUpdates.name = updates.name;
       if (updates.avatarSeed) dbUpdates.avatar_seed = updates.avatarSeed;
       if (updates.avatarBg) dbUpdates.avatar_bg = updates.avatarBg;
+      if (updates.avatarUrl !== undefined) dbUpdates.avatar_url = updates.avatarUrl;
       if (updates.currentWeight !== undefined) dbUpdates.current_weight = updates.currentWeight;
       if (updates.goalWeight !== undefined) dbUpdates.goal_weight = updates.goalWeight;
       if (updates.activityLevel) dbUpdates.activity_level = updates.activityLevel;

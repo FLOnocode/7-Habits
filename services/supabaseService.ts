@@ -407,4 +407,72 @@ export const supabaseService = {
 
     if (error) throw error;
   },
+
+  async uploadAvatarImage(userId: string, file: File): Promise<{ success: boolean; url?: string; error?: string }> {
+    if (!file) {
+      return { success: false, error: 'No file provided' };
+    }
+
+    const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!validImageTypes.includes(file.type)) {
+      return { success: false, error: 'Invalid image format. Please use JPEG, PNG, GIF, or WebP' };
+    }
+
+    const maxSizeMB = 5;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      return { success: false, error: `Image must be smaller than ${maxSizeMB}MB` };
+    }
+
+    try {
+      const timestamp = Date.now();
+      const extension = file.type.split('/')[1];
+      const filePath = `${userId}/${timestamp}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        return { success: false, error: 'Failed to upload image' };
+      }
+
+      const { data } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      if (!data.publicUrl) {
+        return { success: false, error: 'Failed to generate image URL' };
+      }
+
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ avatar_url: data.publicUrl })
+        .eq('id', userId);
+
+      if (updateError) {
+        return { success: false, error: 'Failed to update profile' };
+      }
+
+      return { success: true, url: data.publicUrl };
+    } catch (error) {
+      return { success: false, error: 'An error occurred during upload' };
+    }
+  },
+
+  async removeAvatarImage(userId: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const { error } = await supabase
+        .from('users')
+        .update({ avatar_url: null })
+        .eq('id', userId);
+
+      if (error) {
+        return { success: false, error: 'Failed to remove avatar' };
+      }
+
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: 'An error occurred' };
+    }
+  },
 };
