@@ -14,13 +14,47 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   
-  // Helper to get last 30 days (Local Time)
-  const getLast30Days = () => {
+  // Calculate the first Monday of the challenge
+  const getChallengeStartMonday = () => {
+    const joinDate = new Date(user.joinedDate);
+    const joinDay = joinDate.getDay();
+    const diffToMonday = joinDay === 0 ? -6 : 1 - joinDay;
+    const monday = new Date(joinDate);
+    monday.setDate(joinDate.getDate() + diffToMonday);
+    return monday;
+  };
+
+  // Calculate maximum weeks since challenge start
+  const getMaxWeekOffset = () => {
+    const today = new Date();
+    const currentDay = today.getDay();
+    const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+    const currentMonday = new Date(today);
+    currentMonday.setDate(today.getDate() + diffToMonday);
+
+    const challengeMonday = getChallengeStartMonday();
+    const diffTime = currentMonday.getTime() - challengeMonday.getTime();
+    const diffWeeks = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
+    return Math.max(0, diffWeeks);
+  };
+
+  const maxWeekOffset = getMaxWeekOffset();
+  const isAtChallengeStart = weekOffset >= maxWeekOffset;
+
+  // Helper to get days since challenge start (up to 30 days)
+  const getDaysSinceChallengeStart = () => {
     const dates = [];
-    for (let i = 29; i >= 0; i--) {
+    const today = new Date();
+    const joinDate = new Date(user.joinedDate);
+
+    const diffTime = today.getTime() - joinDate.getTime();
+    const daysSinceStart = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const daysToShow = Math.min(daysSinceStart, 30);
+
+    for (let i = daysToShow - 1; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      dates.push(d.toLocaleDateString('en-CA')); // YYYY-MM-DD Local
+      dates.push(d.toLocaleDateString('en-CA'));
     }
     return dates;
   };
@@ -29,15 +63,15 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
   const getWeeklyDateRange = () => {
     const dates = [];
     const today = new Date();
-    const currentDay = today.getDay(); 
+    const currentDay = today.getDay();
     const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
     const monday = new Date(today);
     monday.setDate(today.getDate() + diffToMonday);
-    
+
     // Apply offset (going back in time)
     const startOfWeek = new Date(monday);
     startOfWeek.setDate(startOfWeek.getDate() - (weekOffset * 7));
-    
+
     for (let i = 0; i < 7; i++) {
         const d = new Date(startOfWeek);
         d.setDate(startOfWeek.getDate() + i);
@@ -45,17 +79,34 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
             full: d.toLocaleDateString('en-CA'),
             dayName: d.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0),
             dayNum: d.getDate(),
-            monthShort: d.toLocaleDateString('en-US', { month: 'short' })
+            monthShort: d.toLocaleDateString('en-US', { month: 'short' }),
+            year: d.getFullYear()
         });
     }
     return dates;
   };
 
-  const last30Days = getLast30Days();
+  const last30Days = getDaysSinceChallengeStart();
   const weeklyDates = getWeeklyDateRange();
 
-  // Format range label (e.g., "Oct 20 - Oct 26")
-  const rangeLabel = `${weeklyDates[0].monthShort} ${weeklyDates[0].dayNum} - ${weeklyDates[6].monthShort} ${weeklyDates[6].dayNum}`;
+  // Format range label with year (e.g., "Oct 20 - 26, 2025" or "Dec 30, 2024 - Jan 5, 2025")
+  const getRangeLabel = () => {
+    const start = weeklyDates[0];
+    const end = weeklyDates[6];
+
+    if (start.year !== end.year) {
+      // Different years
+      return `${start.monthShort} ${start.dayNum}, ${start.year} - ${end.monthShort} ${end.dayNum}, ${end.year}`;
+    } else if (start.monthShort !== end.monthShort) {
+      // Same year, different months
+      return `${start.monthShort} ${start.dayNum} - ${end.monthShort} ${end.dayNum}, ${end.year}`;
+    } else {
+      // Same month and year
+      return `${start.monthShort} ${start.dayNum} - ${end.dayNum}, ${end.year}`;
+    }
+  };
+
+  const rangeLabel = getRangeLabel();
   const isCurrentWeek = weekOffset === 0;
 
   // Helper to calculate actual days since challenge start (max 30 days)
@@ -218,24 +269,31 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
             <div className="bg-white dark:bg-brand-cardDark rounded-3xl p-6 shadow-lg mb-6 animate-pop transition-colors">
                 <div className="flex justify-between items-center mb-6">
                     <div className="flex items-center gap-2">
-                        <button 
-                            onClick={() => setWeekOffset(prev => prev + 1)}
-                            className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
+                        <button
+                            onClick={() => setWeekOffset(prev => Math.min(maxWeekOffset, prev + 1))}
+                            disabled={isAtChallengeStart}
+                            className={`p-1 rounded-full ${isAtChallengeStart ? 'text-gray-200 dark:text-gray-800 cursor-not-allowed' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400'}`}
                         >
                             <ChevronLeft size={20} />
                         </button>
                         <h2 className="font-bold text-gray-700 dark:text-white text-sm">{rangeLabel}</h2>
-                        <button 
+                        <button
                             onClick={() => setWeekOffset(prev => Math.max(0, prev - 1))}
                             disabled={isCurrentWeek}
-                            className={`p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 ${isCurrentWeek ? 'text-gray-200 dark:text-gray-800' : 'text-gray-400'}`}
+                            className={`p-1 rounded-full ${isCurrentWeek ? 'text-gray-200 dark:text-gray-800 cursor-not-allowed' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400'}`}
                         >
                             <ChevronRight size={20} />
                         </button>
                     </div>
-                    <span className="text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 px-2 py-1 rounded-full">
-                        {getWeeklyCompletionCount()} completed
-                    </span>
+                    {isAtChallengeStart ? (
+                        <span className="text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full">
+                            Début du challenge
+                        </span>
+                    ) : (
+                        <span className="text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 px-2 py-1 rounded-full">
+                            {getWeeklyCompletionCount()} completed
+                        </span>
+                    )}
                 </div>
 
                 <div className="overflow-x-auto">
