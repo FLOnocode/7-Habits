@@ -9,6 +9,7 @@ import Statistics from './components/Statistics';
 import Profile from './components/Profile';
 import Settings from './components/Settings';
 import Confetti from './components/Confetti';
+import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
 import { LayoutDashboard, Scale, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
 import { HABITS, THEMES } from './constants';
@@ -924,34 +925,39 @@ const MainApp: React.FC = () => {
       )}
 
       {currentView !== View.SETTINGS && (
-        <div className="absolute bottom-0 w-full bg-white dark:bg-brand-cardDark border-t border-gray-200 dark:border-gray-800 px-4 py-4 flex justify-between items-center z-40 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+        <div className="absolute bottom-0 w-full bg-white dark:bg-brand-cardDark border-t border-gray-200 dark:border-gray-800 px-4 py-4 flex justify-around items-center z-40 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
           <NavButton
             icon={LayoutDashboard}
             label="Today"
+            color="#FF6B35"
             active={currentView === View.DASHBOARD}
             onClick={() => setCurrentView(View.DASHBOARD)}
           />
           <NavButton
             icon={Scale}
             label="Weight"
+            color="#2196F3"
             active={currentView === View.WEIGHT}
             onClick={() => setCurrentView(View.WEIGHT)}
           />
           <NavButton
             icon={BarChart2}
             label="Stats"
+            color="#10B981"
             active={currentView === View.STATS}
             onClick={() => setCurrentView(View.STATS)}
           />
           <NavButton
             icon={Users}
             label="Social"
+            color="#9333EA"
             active={currentView === View.LEADERBOARD}
             onClick={() => setCurrentView(View.LEADERBOARD)}
           />
           <NavButton
             icon={UserIcon}
             label="Profile"
+            color="#EC4899"
             active={currentView === View.PROFILE}
             onClick={() => setCurrentView(View.PROFILE)}
           />
@@ -961,18 +967,23 @@ const MainApp: React.FC = () => {
   );
 };
 
-const NavButton = ({ icon: Icon, label, active, onClick }: any) => (
+const NavButton = ({ icon, label, color, active, onClick }: any) => (
   <button
     onClick={onClick}
     aria-label={label}
-    className={`flex flex-col items-center gap-1 transition-all duration-300 w-12 ${active ? 'text-brand-orange -translate-y-1' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}`}
+    className={`flex flex-col items-center gap-2 transition-all duration-300 ${active ? '-translate-y-1' : 'hover:scale-105'}`}
   >
-    <div className="relative">
-      <Icon size={24} strokeWidth={active ? 3 : 2} fill={active ? "currentColor" : "none"} className={active ? "opacity-20" : ""} />
-      {active && <Icon size={24} strokeWidth={2.5} className="absolute top-0 left-0" />}
-    </div>
-    <span className={`text-[9px] font-bold ${active ? 'opacity-100' : 'opacity-0'} absolute -bottom-3 transition-opacity`}>{label}</span>
-    {active && <div className="absolute -bottom-4 w-1 h-1 bg-brand-orange rounded-full left-1/2 -translate-x-1/2"></div>}
+    <IconWrapper
+      icon={icon}
+      color={active ? color : '#9CA3AF'}
+      size="sm"
+      variant={active ? 'gradient' : 'flat'}
+      animate={active}
+      className={`transition-all duration-300 ${!active && 'opacity-60 hover:opacity-100'}`}
+    />
+    <span className={`text-[10px] font-bold transition-all duration-300 ${active ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`} style={{ color: active ? color : '#9CA3AF' }}>
+      {label}
+    </span>
   </button>
 );
 
