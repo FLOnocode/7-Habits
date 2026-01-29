@@ -512,16 +512,9 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                                     animate={true}
                                 />
                             ) : (
-                                <div className="relative">
-                                    <IconWrapper
-                                        icon={Icon}
-                                        color="#9CA3AF"
-                                        size="sm"
-                                        variant="flat"
-                                        isCompleted={false}
-                                        animate={false}
-                                    />
-                                    <div className="absolute inset-0 rounded-full flex items-center justify-center bg-black/40">
+                                <div className="relative w-12 h-12 flex items-center justify-center">
+                                    <Icon size={20} className="text-gray-400 opacity-50 absolute" />
+                                    <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center shadow-lg border-2 border-gray-600">
                                         <Lock size={14} className="text-white" />
                                     </div>
                                 </div>
