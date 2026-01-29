@@ -53,15 +53,25 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
 
   const last30Days = getLast30Days();
   const weeklyDates = getWeeklyDateRange();
-  
+
   // Format range label (e.g., "Oct 20 - Oct 26")
   const rangeLabel = `${weeklyDates[0].monthShort} ${weeklyDates[0].dayNum} - ${weeklyDates[6].monthShort} ${weeklyDates[6].dayNum}`;
   const isCurrentWeek = weekOffset === 0;
 
+  // Helper to calculate actual days since challenge start (max 30 days)
+  const getActualDaysSinceStart = () => {
+    const today = new Date();
+    const joinDate = new Date(user.joinedDate);
+    const diffTime = Math.abs(today.getTime() - joinDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.min(diffDays, 30);
+  };
+
   // Calculate habit specific stats and sorting (Global 30 days)
   const getHabitPerformance = () => {
-    const totalDays = history.length || 1;
-    
+    const actualDays = getActualDaysSinceStart();
+    const totalDays = actualDays || 1;
+
     const stats = HABITS.map(habit => {
         const completedDays = history.filter(h => h.completedHabits.includes(habit.id)).length;
         const percentage = Math.round((completedDays / totalDays) * 100);
@@ -80,17 +90,14 @@ const Statistics: React.FC<StatisticsProps> = ({ user, history }) => {
 
   // Calculate Consistency Grade (Last 30 Days)
   const getConsistencyGrade = () => {
-      // Total potential habits = 30 days * 7 habits = 210 slots
-      // But let's base it on "Active Days" recorded in history to be fair to new users
-      if (history.length === 0) return { grade: 'N/A', score: 0, color: 'text-gray-400', bg: 'bg-gray-100 dark:bg-gray-800' };
+      const actualDays = getActualDaysSinceStart();
+      if (actualDays === 0) return { grade: 'N/A', score: 0, color: 'text-gray-400', bg: 'bg-gray-100 dark:bg-gray-800' };
 
-      const daysToCheck = Math.min(history.length, 30);
-      const totalPossible = daysToCheck * 7;
+      const totalPossible = actualDays * 7;
       let totalCompleted = 0;
 
-      // Sum up habits from the last 'daysToCheck' entries
-      const recentHistory = history.slice(-daysToCheck);
-      recentHistory.forEach(entry => {
+      // Sum up habits from all history entries (they are all within our tracking period)
+      history.forEach(entry => {
           totalCompleted += entry.completedHabits.length;
       });
 
