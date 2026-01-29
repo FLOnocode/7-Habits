@@ -38,7 +38,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
   // Calculate trend emoji based on performance
   const getTrendData = () => {
     if (!chartData) {
-      return { emoji: '📊', message: 'Continue comme ça!', trend: 'stable' };
+      return { emoji: '📊', message: 'Keep it up!', trend: 'stable' };
     }
 
     const data = chartData.data || [];
@@ -50,31 +50,31 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
     if (completionRate === 100) {
       return {
         emoji: '🔥',
-        message: 'Zéro erreur. Avoue que tu as des superpouvoirs.',
+        message: 'Zero mistakes. Admit you have superpowers.',
         trend: 'excellent'
       };
     } else if (completionRate >= 85) {
       return {
         emoji: '⭐',
-        message: 'Incroyable! Continue comme ça!',
+        message: 'Incredible! Keep it up!',
         trend: 'great'
       };
     } else if (completionRate >= 70) {
       return {
         emoji: '💪',
-        message: 'Bien joué! Tu progresses!',
+        message: 'Well done! You\'re improving!',
         trend: 'good'
       };
     } else if (completionRate >= 50) {
       return {
         emoji: '📈',
-        message: 'Chaque jour compte. Tu peux le faire!',
+        message: 'Every day counts. You can do it!',
         trend: 'improving'
       };
     } else {
       return {
         emoji: '🎯',
-        message: 'Nouveau départ! Commence maintenant!',
+        message: 'Fresh start! Begin now!',
         trend: 'start'
       };
     }
@@ -185,7 +185,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
             onClick={onToggle}
             className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white font-bold py-4 px-6 rounded-2xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300 border-2 border-gray-200 dark:border-gray-700 mt-3"
           >
-            {status === 'completed' ? 'Marquer comme incomplet' : 'Compléter la mission'}
+            {status === 'completed' ? 'Mark as Incomplete' : 'Complete Mission'}
           </button>
         )}
       </div>
