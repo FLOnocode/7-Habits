@@ -13,21 +13,24 @@ import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
 import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
 
-const WeightScaleIcon = ({ size = 24, className = '', ...props }: any) => (
-  <img
-    src="/14030974-pese-personne-icone-noir-et-blanc-vectoriel.jpg"
-    alt="Weight Scale"
+const WeightScaleIcon = ({ size = 24, className = '', color = 'currentColor', ...props }: any) => (
+  <svg
     width={size}
     height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
     className={className}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      objectFit: 'contain',
-      filter: 'invert(1) brightness(1.2)',
-    }}
     {...props}
-  />
+  >
+    <path d="M6 9h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2Z" />
+    <circle cx="12" cy="13" r="2.5" />
+    <path d="M12 2v4" />
+    <path d="M9 6h6" />
+  </svg>
 );
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
