@@ -11,9 +11,13 @@ import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
-import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck, Scale } from 'lucide-react';
+import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faWeightScale } from '@fortawesome/free-solid-svg-icons';
 
-const WeightScaleIcon = Scale;
+const WeightScaleIcon = ({ size = 24, className = '', ...props }: any) => (
+  <FontAwesomeIcon icon={faWeightScale} className={className} style={{ fontSize: size }} {...props} />
+);
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
