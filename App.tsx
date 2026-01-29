@@ -12,12 +12,28 @@ import Confetti from './components/Confetti';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
 import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faWeightScale } from '@fortawesome/free-solid-svg-icons';
 
-const WeightScaleIcon = ({ size = 24, className = '', ...props }: any) => (
-  <FontAwesomeIcon icon={faWeightScale} className={className} style={{ fontSize: size }} {...props} />
-);
+const WeightScaleIcon = React.forwardRef<SVGSVGElement, any>(({ size = 24, className = '', strokeWidth = 2, ...props }, ref) => (
+  <svg
+    ref={ref}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <circle cx="12" cy="5" r="2" />
+    <path d="M9 9h6" />
+    <path d="M9 9L6 17c-.5 1.5.5 3 2 3h8c1.5 0 2.5-1.5 2-3l-3-8" />
+    <path d="M7 17h10" />
+  </svg>
+));
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
