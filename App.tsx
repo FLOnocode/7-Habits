@@ -11,7 +11,7 @@ import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
-import { LayoutDashboard, Scale, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
+import { Calendar, Weight, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
@@ -927,14 +927,14 @@ const MainApp: React.FC = () => {
       {currentView !== View.SETTINGS && (
         <div className="absolute bottom-0 w-full bg-white dark:bg-brand-cardDark border-t border-gray-200 dark:border-gray-800 px-4 py-4 flex justify-around items-center z-40 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
           <NavButton
-            icon={LayoutDashboard}
+            icon={Calendar}
             label="Today"
             color="#FF6B35"
             active={currentView === View.DASHBOARD}
             onClick={() => setCurrentView(View.DASHBOARD)}
           />
           <NavButton
-            icon={Scale}
+            icon={Weight}
             label="Weight"
             color="#2196F3"
             active={currentView === View.WEIGHT}
