@@ -11,28 +11,9 @@ import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
-import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
+import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck, Scale } from 'lucide-react';
 
-const WeightScaleIcon = ({ size = 24, className = '', color = 'currentColor', ...props }: any) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={color}
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    {...props}
-  >
-    <path d="M4 10h16c1 0 2 1 2 2v8c0 1-1 2-2 2H4c-1 0-2-1-2-2v-8c0-1 1-2 2-2Z" />
-    <path d="M8 4h8v6H8Z" />
-    <line x1="10" y1="5.5" x2="14" y2="5.5" />
-    <line x1="10" y1="7.5" x2="14" y2="7.5" />
-    <line x1="10" y1="9.5" x2="14" y2="9.5" />
-  </svg>
-);
+const WeightScaleIcon = Scale;
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
