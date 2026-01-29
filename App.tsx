@@ -9,6 +9,7 @@ import Statistics from './components/Statistics';
 import Profile from './components/Profile';
 import Settings from './components/Settings';
 import Confetti from './components/Confetti';
+import CelebrationScreen from './components/CelebrationScreen';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
 import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
@@ -48,6 +49,7 @@ const MainApp: React.FC = () => {
   const [showChallengeToast, setShowChallengeToast] = useState(false);
   const [showLoginBonus, setShowLoginBonus] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showCelebrationScreen, setShowCelebrationScreen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -249,11 +251,12 @@ const MainApp: React.FC = () => {
         if (unlockedBadge) setUnlockedBadge(null);
         if (showLoginBonus) setShowLoginBonus(false);
         if (showFreezeModal) setShowFreezeModal(false);
+        if (showCelebrationScreen) setShowCelebrationScreen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showLevelUp, unlockedBadge, showLoginBonus, showFreezeModal]);
+  }, [showLevelUp, unlockedBadge, showLoginBonus, showFreezeModal, showCelebrationScreen]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -432,10 +435,36 @@ const MainApp: React.FC = () => {
           }, 500);
         }
 
-        if (newHabits.length === activeCount && !user.notifications.reduceMotion) {
-          setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 5000);
-          triggerHaptic();
+        if (newHabits.length === activeCount && activeCount > 0) {
+          const celebrationKey = `celebrationShown_${todayStr}`;
+          const alreadyShown = localStorage.getItem(celebrationKey);
+
+          if (!alreadyShown) {
+            localStorage.setItem(celebrationKey, 'true');
+
+            // Clean up old celebration flags (older than 7 days)
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            for (let i = 0; i < localStorage.length; i++) {
+              const key = localStorage.key(i);
+              if (key?.startsWith('celebrationShown_')) {
+                const dateStr = key.replace('celebrationShown_', '');
+                const keyDate = new Date(dateStr);
+                if (keyDate < sevenDaysAgo) {
+                  localStorage.removeItem(key);
+                }
+              }
+            }
+
+            // Show celebration screen
+            setShowCelebrationScreen(true);
+          }
+
+          if (!user.notifications.reduceMotion) {
+            setShowConfetti(true);
+            setTimeout(() => setShowConfetti(false), 5000);
+            triggerHaptic();
+          }
         }
       }
 
@@ -739,6 +768,33 @@ const MainApp: React.FC = () => {
     }
   };
 
+  const getWeeklyCompletionData = () => {
+    const today = new Date();
+    const currentDayOfWeek = today.getDay(); // 0 = Sunday, 6 = Saturday
+    const weekDays: boolean[] = new Array(7).fill(false);
+
+    // Check each day of the week
+    for (let i = 0; i < 7; i++) {
+      const date = new Date();
+      date.setDate(date.getDate() - (currentDayOfWeek - i));
+      const dateStr = date.toLocaleDateString('en-CA');
+
+      const entry = history.find(h => h.date === dateStr);
+      if (entry) {
+        const activeCount = user.activeHabits.length;
+        const isPerfectDay = entry.completedHabits.length === activeCount && activeCount > 0;
+        weekDays[i] = isPerfectDay;
+      }
+    }
+
+    // Include today's completion
+    if (completedHabits.length === user.activeHabits.length && user.activeHabits.length > 0) {
+      weekDays[currentDayOfWeek] = true;
+    }
+
+    return { weekDays, currentDayOfWeek };
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
@@ -850,6 +906,19 @@ const MainApp: React.FC = () => {
           </div>
         </div>
       )}
+
+      {showCelebrationScreen && (() => {
+        const { weekDays, currentDayOfWeek } = getWeeklyCompletionData();
+        return (
+          <CelebrationScreen
+            streak={user.streak}
+            currentDayOfWeek={currentDayOfWeek}
+            completedDays={weekDays}
+            onClose={() => setShowCelebrationScreen(false)}
+            reduceMotion={user.notifications.reduceMotion}
+          />
+        );
+      })()}
 
       {showStreakLostModal && (
         <div className="absolute inset-0 z-[65] flex items-center justify-center bg-red-900/40 backdrop-blur-sm animate-pop">
