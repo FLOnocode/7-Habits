@@ -11,7 +11,24 @@ import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
-import { Calendar, Scale, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
+import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
+
+const WeightScaleIcon = ({ size = 24, className = '', ...props }: any) => (
+  <img
+    src="/14030974-pese-personne-icone-noir-et-blanc-vectoriel.jpg"
+    alt="Weight Scale"
+    width={size}
+    height={size}
+    className={className}
+    style={{
+      width: `${size}px`,
+      height: `${size}px`,
+      objectFit: 'contain',
+      filter: 'invert(1) brightness(1.2)',
+    }}
+    {...props}
+  />
+);
 import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
@@ -934,7 +951,7 @@ const MainApp: React.FC = () => {
             onClick={() => setCurrentView(View.DASHBOARD)}
           />
           <NavButton
-            icon={Scale}
+            icon={WeightScaleIcon}
             label="Weight"
             color="#2196F3"
             active={currentView === View.WEIGHT}
