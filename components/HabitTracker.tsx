@@ -4,6 +4,7 @@ import { HABITS, ICON_MAP, MOTIVATIONAL_QUOTES } from '../constants';
 import { User, HistoryEntry } from '../types';
 import { Check, Share2, Copy, FileText, X, Save, BarChart3 } from 'lucide-react';
 import MissionCard3D from './MissionCard3D';
+import { IconWrapper } from './IconWrapper';
 import {
   RadialBarChart,
   RadialBar,
@@ -358,15 +359,15 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                 }}
               >
                 <div className="flex items-center gap-4">
-                  <div 
-                    className={`
-                      w-12 h-12 shrink-0 rounded-xl flex items-center justify-center transition-colors duration-300
-                      ${isCompleted ? 'text-white shadow-lg' : 'bg-gray-100 dark:bg-gray-800 text-gray-400'}
-                    `}
-                    style={{ backgroundColor: isCompleted ? habit.hex : undefined }}
-                  >
-                    <Icon size={24} strokeWidth={2.5} />
-                  </div>
+                  <IconWrapper
+                    icon={Icon}
+                    color={habit.hex}
+                    size="md"
+                    variant="gradient"
+                    isCompleted={isCompleted}
+                    isActive={!isCompleted}
+                    animate={!reduceMotion}
+                  />
                   <div className="text-left">
                     <div className="flex items-center gap-2">
                         <h4 

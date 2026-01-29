@@ -61,10 +61,12 @@ export interface User {
 export interface Habit {
   id: string;
   title: string;
-  color: string; // Tailwind class prefix or hex
+  color: string;
   hex: string;
   iconName: string;
   description: string;
+  shadowColor?: string;
+  accentColor?: string;
 }
 
 export interface WeightEntry {

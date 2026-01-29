@@ -24,7 +24,9 @@ export const HABITS: Habit[] = [
     color: 'blue',
     hex: '#2196F3',
     iconName: 'Droplets',
-    description: 'Stay hydrated'
+    description: 'Stay hydrated',
+    shadowColor: 'rgba(33, 150, 243, 0.3)',
+    accentColor: '#64B5F6'
   },
   {
     id: 'steps',
@@ -32,7 +34,9 @@ export const HABITS: Habit[] = [
     color: 'purple',
     hex: '#9C27B0',
     iconName: 'Footprints',
-    description: 'Keep moving'
+    description: 'Keep moving',
+    shadowColor: 'rgba(156, 39, 176, 0.3)',
+    accentColor: '#BA68C8'
   },
   {
     id: 'fruit',
@@ -40,7 +44,9 @@ export const HABITS: Habit[] = [
     color: 'yellow',
     hex: '#FFC107',
     iconName: 'Carrot',
-    description: 'Eat fresh'
+    description: 'Eat fresh',
+    shadowColor: 'rgba(255, 193, 7, 0.3)',
+    accentColor: '#FFD54F'
   },
   {
     id: 'sport',
@@ -48,7 +54,9 @@ export const HABITS: Habit[] = [
     color: 'red',
     hex: '#F44336',
     iconName: 'Dumbbell',
-    description: 'Get sweaty'
+    description: 'Get sweaty',
+    shadowColor: 'rgba(244, 67, 54, 0.3)',
+    accentColor: '#EF5350'
   },
   {
     id: 'meal',
@@ -56,7 +64,9 @@ export const HABITS: Habit[] = [
     color: 'green',
     hex: '#4CAF50',
     iconName: 'Salad',
-    description: 'Nutritious food'
+    description: 'Nutritious food',
+    shadowColor: 'rgba(76, 175, 80, 0.3)',
+    accentColor: '#81C784'
   },
   {
     id: 'junk',
@@ -64,7 +74,9 @@ export const HABITS: Habit[] = [
     color: 'brown',
     hex: '#795548',
     iconName: 'Ban',
-    description: 'Avoid fast food'
+    description: 'Avoid fast food',
+    shadowColor: 'rgba(121, 85, 72, 0.3)',
+    accentColor: '#A1887F'
   },
   {
     id: 'sugar',
@@ -72,7 +84,9 @@ export const HABITS: Habit[] = [
     color: 'gray',
     hex: '#757575',
     iconName: 'CandyOff',
-    description: 'Skip sweets'
+    description: 'Skip sweets',
+    shadowColor: 'rgba(117, 117, 117, 0.3)',
+    accentColor: '#9E9E9E'
   }
 ];
 

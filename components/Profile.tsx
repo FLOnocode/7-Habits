@@ -4,6 +4,7 @@ import { User, Badge } from '../types';
 import { BADGES, ICON_MAP } from '../constants';
 import { Edit2, Save, Settings as SettingsIcon, RefreshCw, Lock, Snowflake, X, Link2, Check, AlertCircle, Target, ImagePlus, Loader } from 'lucide-react';
 import { supabaseService } from '../services/supabaseService';
+import { IconWrapper } from './IconWrapper';
 
 interface ProfileProps {
   user: User;
@@ -481,33 +482,48 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
             <div className="grid grid-cols-4 gap-2">
                  {badges.map((badge) => {
                     const Icon = ICON_MAP[badge.icon];
-                    const bgColorMap: Record<string, string> = {
-                      'text-orange-500': 'bg-orange-100 dark:bg-orange-900/30',
-                      'text-blue-500': 'bg-blue-100 dark:bg-blue-900/30',
-                      'text-yellow-500': 'bg-yellow-100 dark:bg-yellow-900/30',
-                      'text-red-500': 'bg-red-100 dark:bg-red-900/30',
-                      'text-purple-500': 'bg-purple-100 dark:bg-purple-900/30',
-                      'text-green-500': 'bg-green-100 dark:bg-green-900/30',
+                    const colorMap: Record<string, string> = {
+                      'text-orange-500': '#FF6B35',
+                      'text-blue-500': '#3B82F6',
+                      'text-yellow-500': '#FFC107',
+                      'text-red-500': '#F44336',
+                      'text-purple-500': '#9C27B0',
+                      'text-green-500': '#4CAF50',
                     };
-                    const bgClass = bgColorMap[badge.color] || 'bg-gray-100 dark:bg-gray-800';
+                    const iconColor = colorMap[badge.color] || '#9CA3AF';
 
                     return (
                         <button
                             key={badge.id}
                             onClick={() => setSelectedBadge(badge)}
-                            className={`aspect-square rounded-xl flex items-center justify-center border-2 transition-all relative group ${
+                            className={`aspect-square rounded-2xl flex items-center justify-center border-2 transition-all relative group ${
                                 badge.unlocked
-                                ? `${bgClass} border-transparent shadow-md hover:shadow-lg hover:scale-105 active:scale-95`
-                                : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 opacity-60 hover:opacity-75'
+                                ? 'border-transparent'
+                                : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
                             }`}
                         >
-                            <div className={badge.unlocked ? badge.color : 'text-gray-400 dark:text-gray-500'}>
-                                <Icon size={24} strokeWidth={2} />
-                            </div>
-
-                            {!badge.unlocked && (
-                                <div className="absolute inset-0 rounded-xl flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-all">
-                                    <Lock size={16} className="text-white" />
+                            {badge.unlocked ? (
+                                <IconWrapper
+                                    icon={Icon}
+                                    color={iconColor}
+                                    size="sm"
+                                    variant="gradient"
+                                    isCompleted={badge.unlocked}
+                                    animate={true}
+                                />
+                            ) : (
+                                <div className="relative">
+                                    <IconWrapper
+                                        icon={Icon}
+                                        color="#9CA3AF"
+                                        size="sm"
+                                        variant="flat"
+                                        isCompleted={false}
+                                        animate={false}
+                                    />
+                                    <div className="absolute inset-0 rounded-full flex items-center justify-center bg-black/40">
+                                        <Lock size={14} className="text-white" />
+                                    </div>
                                 </div>
                             )}
                         </button>
@@ -536,12 +552,31 @@ const Profile: React.FC<ProfileProps> = ({ user, badges, onUpdateUser, onOpenSet
                 </button>
                 
                 <div className="flex flex-col items-center text-center pt-4">
-                    <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 ${selectedBadge.unlocked ? `bg-opacity-10 bg-current ${selectedBadge.color}` : 'bg-gray-100 dark:bg-gray-800 text-gray-400'}`}>
-                        {(() => {
-                            const Icon = ICON_MAP[selectedBadge.icon];
-                            return <Icon size={48} />;
-                        })()}
-                    </div>
+                    {(() => {
+                        const Icon = ICON_MAP[selectedBadge.icon];
+                        const colorMap: Record<string, string> = {
+                          'text-orange-500': '#FF6B35',
+                          'text-blue-500': '#3B82F6',
+                          'text-yellow-500': '#FFC107',
+                          'text-red-500': '#F44336',
+                          'text-purple-500': '#9C27B0',
+                          'text-green-500': '#4CAF50',
+                        };
+                        const iconColor = colorMap[selectedBadge.color] || '#9CA3AF';
+
+                        return (
+                            <div className="mb-6">
+                                <IconWrapper
+                                    icon={Icon}
+                                    color={selectedBadge.unlocked ? iconColor : '#9CA3AF'}
+                                    size="xl"
+                                    variant={selectedBadge.unlocked ? '3d' : 'flat'}
+                                    isCompleted={selectedBadge.unlocked}
+                                    animate={selectedBadge.unlocked}
+                                />
+                            </div>
+                        );
+                    })()}
                     
                     <h3 className="text-2xl font-black text-gray-800 dark:text-white mb-2">{selectedBadge.name}</h3>
                     <p className="text-gray-500 dark:text-gray-300 font-medium leading-relaxed mb-6">
