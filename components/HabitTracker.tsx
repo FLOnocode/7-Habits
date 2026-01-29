@@ -5,16 +5,6 @@ import { User, HistoryEntry } from '../types';
 import { Check, Share2, Copy, FileText, X, Save, BarChart3 } from 'lucide-react';
 import MissionCard3D from './MissionCard3D';
 import { IconWrapper } from './IconWrapper';
-import {
-  RadialBarChart,
-  RadialBar,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  ResponsiveContainer,
-  Cell,
-} from 'recharts';
 
 interface HabitTrackerProps {
   user: User;
@@ -456,6 +446,7 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                     if (!stats) return null;
 
                     const { habit, streak, completionRate, weeklyData, bestDay, totalCompletions, isCompleted } = stats;
+                    const Icon = ICON_MAP[habit.iconName];
 
                     const chartData = {
                       type: 'weekly' as const,
@@ -470,19 +461,15 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                           status={isCompleted ? 'completed' : 'active'}
                           color={habit.hex}
                           chartData={chartData}
-                          initialChartType="bar"
+                          icon={Icon}
                           stats={[
-                            {
-                              label: 'Streak',
-                              value: streak > 0 ? `${streak} days` : 'Start now!',
-                            },
                             {
                               label: 'Rate',
                               value: `${completionRate}%`,
                             },
                             {
-                              label: 'Best Day',
-                              value: bestDay === 'N/A' ? 'N/A' : bestDay.substring(0, 3),
+                              label: 'Streak',
+                              value: streak > 0 ? `${streak}j` : '0j',
                             },
                             {
                               label: 'Total',
