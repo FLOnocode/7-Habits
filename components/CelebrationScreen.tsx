@@ -61,15 +61,15 @@ const CelebrationScreen: React.FC<CelebrationScreenProps> = ({
                 reduceMotion ? '' : 'animate-pulse-slow'
               }`}
               style={{
-                backgroundColor: 'rgb(var(--color-brand-primary))',
+                backgroundColor: '#FF6B35',
               }}
             />
             <Flame
               className={`w-32 h-32 relative z-10 ${reduceMotion ? '' : 'animate-pulse-slow'}`}
               style={{
-                color: 'rgb(var(--color-brand-primary))',
-                fill: 'rgb(var(--color-brand-light))',
-                filter: 'drop-shadow(0 4px 20px rgba(var(--color-brand-primary), 0.4))',
+                color: '#FF6B35',
+                fill: '#FFA500',
+                filter: 'drop-shadow(0 4px 20px rgba(255, 107, 53, 0.4))',
               }}
             />
           </div>
