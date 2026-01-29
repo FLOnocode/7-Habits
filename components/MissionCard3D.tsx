@@ -21,6 +21,7 @@ interface MissionCard3DProps {
   color: string;
   chartData?: ChartData;
   icon?: LucideIcon;
+  onToggle?: () => void;
 }
 
 const MissionCard3D: React.FC<MissionCard3DProps> = ({
@@ -32,6 +33,7 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
   color,
   chartData,
   icon: Icon,
+  onToggle,
 }) => {
   // Calculate trend emoji based on performance
   const getTrendData = () => {
@@ -177,35 +179,14 @@ const MissionCard3D: React.FC<MissionCard3DProps> = ({
           </div>
         )}
 
-        {/* 7-Day Mini Visualization */}
-        {chartData && chartData.data && (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 border border-gray-200 dark:border-gray-700">
-            <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase mb-3 text-center">
-              Derniers 7 jours
-            </h4>
-            <div className="flex justify-between items-center gap-1">
-              {chartData.data.map((day: any, index: number) => (
-                <div key={index} className="flex flex-col items-center gap-1">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all ${
-                      day.value === 1
-                        ? 'shadow-md'
-                        : 'bg-gray-200 dark:bg-gray-700'
-                    }`}
-                    style={{
-                      backgroundColor: day.value === 1 ? color : undefined,
-                      color: day.value === 1 ? 'white' : undefined,
-                    }}
-                  >
-                    {day.value === 1 ? '✓' : '·'}
-                  </div>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">
-                    {day.name}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Action Button */}
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white font-bold py-4 px-6 rounded-2xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300 border-2 border-gray-200 dark:border-gray-700 mt-3"
+          >
+            {status === 'completed' ? 'Marquer comme incomplet' : 'Compléter la mission'}
+          </button>
         )}
       </div>
     </div>

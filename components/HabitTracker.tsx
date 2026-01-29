@@ -476,22 +476,13 @@ const HabitTracker: React.FC<HabitTrackerProps> = ({ user, completedHabits, onTo
                               value: `${totalCompletions}`,
                             },
                           ]}
+                          onToggle={() => {
+                            onToggleHabit(selectedMissionId);
+                            setSelectedMissionId(null);
+                          }}
                         />
                     );
                 })()}
-
-                {/* Action Button */}
-                <div className="mt-6">
-                    <button
-                        onClick={() => {
-                            onToggleHabit(selectedMissionId);
-                            setSelectedMissionId(null);
-                        }}
-                        className="w-full bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-200 dark:border-gray-700"
-                    >
-                        {completedHabits.includes(selectedMissionId) ? 'Mark as Incomplete' : 'Complete Mission'}
-                    </button>
-                </div>
             </div>
         </div>
       )}
