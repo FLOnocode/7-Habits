@@ -10,6 +10,7 @@ import Profile from './components/Profile';
 import Settings from './components/Settings';
 import Confetti from './components/Confetti';
 import CelebrationScreen from './components/CelebrationScreen';
+import DailyEngagementScreen from './components/DailyEngagementScreen';
 import { IconWrapper } from './components/IconWrapper';
 import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
 import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
@@ -50,6 +51,8 @@ const MainApp: React.FC = () => {
   const [showLoginBonus, setShowLoginBonus] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showCelebrationScreen, setShowCelebrationScreen] = useState(false);
+  const [showEngagementScreen, setShowEngagementScreen] = useState(false);
+  const [engagementData, setEngagementData] = useState<{ yesterdayPerfect: boolean; consistencyScore: number } | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -207,6 +210,35 @@ const MainApp: React.FC = () => {
             setTimeout(() => setShowStreakToast(false), 3000);
           }, 1500);
         }
+
+        const engagementKey = `engagementShown_${todayStr}`;
+        const engagementShown = localStorage.getItem(engagementKey);
+        const remindLaterKey = `engagementRemindLater_${todayStr}`;
+        const remindLaterTime = localStorage.getItem(remindLaterKey);
+
+        const shouldShowEngagement = !engagementShown && (!remindLaterTime || Date.now() > parseInt(remindLaterTime));
+
+        if (shouldShowEngagement) {
+          const yesterdayCompleted = yesterdayLog?.completed_habits?.length || 0;
+          const yesterdayPerfect = yesterdayCompleted === activeCount && activeCount > 0;
+
+          const last7Days = logsData.filter(log => {
+            const logDate = new Date(log.date);
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            return logDate >= sevenDaysAgo;
+          });
+
+          const totalPossible = last7Days.length * activeCount;
+          const totalCompleted = last7Days.reduce((sum, log) => sum + (log.completed_habits?.length || 0), 0);
+          const consistencyScore = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+
+          setEngagementData({ yesterdayPerfect, consistencyScore });
+
+          setTimeout(() => {
+            setShowEngagementScreen(true);
+          }, 2000);
+        }
       }
 
       setLoading(false);
@@ -252,11 +284,12 @@ const MainApp: React.FC = () => {
         if (showLoginBonus) setShowLoginBonus(false);
         if (showFreezeModal) setShowFreezeModal(false);
         if (showCelebrationScreen) setShowCelebrationScreen(false);
+        if (showEngagementScreen) handleEngagementRemindLater();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showLevelUp, unlockedBadge, showLoginBonus, showFreezeModal, showCelebrationScreen]);
+  }, [showLevelUp, unlockedBadge, showLoginBonus, showFreezeModal, showCelebrationScreen, showEngagementScreen]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -694,6 +727,38 @@ const MainApp: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleEngagementStart = () => {
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    const engagementKey = `engagementShown_${todayStr}`;
+    localStorage.setItem(engagementKey, 'true');
+
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('engagementShown_') || key?.startsWith('engagementRemindLater_')) {
+        const dateStr = key.replace('engagementShown_', '').replace('engagementRemindLater_', '');
+        const keyDate = new Date(dateStr);
+        if (keyDate < sevenDaysAgo) {
+          localStorage.removeItem(key);
+        }
+      }
+    }
+
+    setShowEngagementScreen(false);
+    playSound('success');
+    triggerHaptic();
+  };
+
+  const handleEngagementRemindLater = () => {
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    const remindLaterKey = `engagementRemindLater_${todayStr}`;
+    const threeHoursLater = Date.now() + (3 * 60 * 60 * 1000);
+    localStorage.setItem(remindLaterKey, threeHoursLater.toString());
+
+    setShowEngagementScreen(false);
+  };
+
   const handleShareLevelUp = async () => {
     if (!user) return;
     const text = `⭐ I just reached Level ${user.level} on 7Habits! #7HabitsApp`;
@@ -919,6 +984,16 @@ const MainApp: React.FC = () => {
           />
         );
       })()}
+
+      {showEngagementScreen && user && engagementData && (
+        <DailyEngagementScreen
+          user={user}
+          yesterdayPerfect={engagementData.yesterdayPerfect}
+          consistencyScore={engagementData.consistencyScore}
+          onStart={handleEngagementStart}
+          onRemindLater={handleEngagementRemindLater}
+        />
+      )}
 
       {showStreakLostModal && (
         <div className="absolute inset-0 z-[65] flex items-center justify-center bg-red-900/40 backdrop-blur-sm animate-pop">
