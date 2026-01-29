@@ -26,10 +26,11 @@ const WeightScaleIcon = ({ size = 24, className = '', color = 'currentColor', ..
     className={className}
     {...props}
   >
-    <path d="M6 9h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2Z" />
-    <circle cx="12" cy="13" r="2.5" />
-    <path d="M12 2v4" />
-    <path d="M9 6h6" />
+    <path d="M4 10h16c1 0 2 1 2 2v8c0 1-1 2-2 2H4c-1 0-2-1-2-2v-8c0-1 1-2 2-2Z" />
+    <path d="M8 4h8v6H8Z" />
+    <line x1="10" y1="5.5" x2="14" y2="5.5" />
+    <line x1="10" y1="7.5" x2="14" y2="7.5" />
+    <line x1="10" y1="9.5" x2="14" y2="9.5" />
   </svg>
 );
 import { HABITS, THEMES } from './constants';
