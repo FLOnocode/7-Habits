@@ -418,13 +418,65 @@ const MainApp: React.FC = () => {
         }
       }
 
-      await supabaseService.updateUserProfile(authUser.id, updates);
+      const updatedProfile = await supabaseService.updateUserProfile(authUser.id, updates);
 
+      let weightEntry = null;
       if (data.currentWeight) {
-        await supabaseService.addWeightEntry(authUser.id, todayStr, data.currentWeight);
+        weightEntry = await supabaseService.addWeightEntry(authUser.id, todayStr, data.currentWeight);
       }
 
-      await loadUserData();
+      const mappedUser: User = {
+        id: updatedProfile.id,
+        name: updatedProfile.name,
+        avatarSeed: updatedProfile.avatar_seed || 'adventurer',
+        avatarBg: updatedProfile.avatar_bg || 'bg-gray-100',
+        currentWeight: updatedProfile.current_weight || data.currentWeight || 0,
+        goalWeight: updatedProfile.goal_weight || data.goalWeight || 0,
+        activityLevel: updatedProfile.activity_level || data.activityLevel || 'sedentary',
+        activeHabits: updatedProfile.active_habits || data.activeHabits || HABITS.map(h => h.id),
+        customHabitNames: updatedProfile.custom_habit_names || {},
+        theme: updatedProfile.theme || data.theme || 'orange',
+        xp: updatedProfile.xp || 0,
+        level: updatedProfile.level || 1,
+        streak: updatedProfile.streak || 0,
+        lastStreak: updatedProfile.last_streak || 0,
+        lastLogin: updatedProfile.last_login || todayStr,
+        inventory: { streakFreeze: updatedProfile.streak_freeze_count || 0 },
+        integrations: updatedProfile.integrations || { googleFit: false, appleHealth: false },
+        challenge: { id: 'warrior-week-1', current: 0, target: 35, claimed: false },
+        completedOnboarding: true,
+        joinedDate: updatedProfile.joined_date,
+        notifications: {
+          morning: true,
+          morningTime: '09:00',
+          noon: true,
+          noonTime: '12:30',
+          evening: true,
+          eveningTime: '21:00',
+          weighIn: true,
+          darkMode: false,
+          soundEnabled: true,
+          hapticsEnabled: true,
+          reduceMotion: false
+        },
+        referralCode: updatedProfile.referral_code || undefined,
+        referredBy: updatedProfile.referred_by || undefined
+      };
+
+      setUser(mappedUser);
+      setHistory([]);
+
+      const weightData = weightEntry ? [{
+        id: weightEntry.id,
+        date: new Date(weightEntry.date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }),
+        weight: weightEntry.weight,
+        diff: weightEntry.diff || 0,
+      }] : [];
+
+      setWeightHistory(weightData);
+      setBadges(BADGES.map(badge => ({ ...badge, unlocked: false })));
+      setCompletedHabits([]);
+
       setCurrentView(View.DASHBOARD);
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 6000);
