@@ -1,8 +1,9 @@
 
 import React, { useState } from 'react';
-import { User, NotificationSettings, Integrations, ThemeOption } from '../types';
+import { User, NotificationSettings, Integrations, ThemeOption, LanguageCode } from '../types';
 import { HABITS, ICON_MAP, THEMES } from '../constants';
-import { Bell, Clock, ArrowLeft, Moon, Sun, Utensils, Scale, Eye, Activity, CheckCircle, Loader2, Trash2, AlertTriangle, Volume2, Smartphone, ZapOff, Download, Smartphone as Mobile, HelpCircle, ChevronDown, ChevronUp, ToggleLeft, ToggleRight, ListChecks, Palette, Check, Pencil, LogOut } from 'lucide-react';
+import { Bell, Clock, ArrowLeft, Moon, Sun, Utensils, Scale, Eye, Activity, CheckCircle, Loader2, Trash2, AlertTriangle, Volume2, Smartphone, ZapOff, Download, Smartphone as Mobile, HelpCircle, ChevronDown, ChevronUp, ToggleLeft, ToggleRight, ListChecks, Palette, Check, Pencil, LogOut, Globe } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface SettingsProps {
   user: User;
@@ -17,9 +18,11 @@ interface SettingsProps {
   showInstallButton: boolean;
   onInstallApp: () => void;
   onExportData: () => void;
+  onUpdateLanguage?: (language: LanguageCode) => void;
 }
 
-const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateIntegrations, onUpdateHabits, onUpdateTheme, onRenameHabit, onBack, onResetData, onLogout, showInstallButton, onInstallApp, onExportData }) => {
+const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateIntegrations, onUpdateHabits, onUpdateTheme, onRenameHabit, onBack, onResetData, onLogout, showInstallButton, onInstallApp, onExportData, onUpdateLanguage }) => {
+  const { language, setLanguage, t } = useLanguage();
   const settings = user.notifications;
   const integrations = user.integrations || { googleFit: false, appleHealth: false };
   const activeHabits = user.activeHabits || HABITS.map(h => h.id);
@@ -168,6 +171,33 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateSettings, onUpdateInt
            </div>
 
            <div className="h-px bg-gray-100 dark:bg-gray-700 my-4"></div>
+
+          {/* Language Section */}
+          <div>
+            <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-wider">Language</h3>
+            <div className="space-y-3">
+              {(['en', 'fr'] as const).map((lang) => (
+                <button
+                  key={lang}
+                  onClick={() => {
+                    setLanguage(lang);
+                    onUpdateLanguage?.(lang);
+                  }}
+                  className={`w-full flex items-center gap-3 p-4 rounded-xl transition-all ${
+                    language === lang
+                      ? 'bg-brand-orange text-white shadow-md'
+                      : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:border-brand-orange'
+                  }`}
+                >
+                  <Globe size={20} />
+                  <span className="font-bold">{lang === 'en' ? 'English' : 'Français'}</span>
+                  {language === lang && <Check size={20} className="ml-auto" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-px bg-gray-100 dark:bg-gray-700 my-4"></div>
 
           {/* Manage Habits Section */}
           <div>

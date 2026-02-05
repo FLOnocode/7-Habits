@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from './contexts/AuthContext';
+import { useLanguage } from './contexts/LanguageContext';
 import { Auth } from './components/Auth';
 import Onboarding from './components/Onboarding';
 import HabitTracker from './components/HabitTracker';
@@ -12,7 +13,7 @@ import Confetti from './components/Confetti';
 import CelebrationScreen from './components/CelebrationScreen';
 import DailyEngagementScreen from './components/DailyEngagementScreen';
 import { IconWrapper } from './components/IconWrapper';
-import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption } from './types';
+import { User, View, HistoryEntry, WeightEntry, Badge, NotificationSettings, Integrations, BeforeInstallPromptEvent, ThemeOption, LanguageCode } from './types';
 import { Calendar, Users, User as UserIcon, BarChart2, Trophy, Share2, WifiOff, HeartCrack, ShieldCheck } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWeightScale } from '@fortawesome/free-solid-svg-icons';
@@ -27,6 +28,7 @@ import { calculateBadges } from './utils/badgeUtils';
 
 const MainApp: React.FC = () => {
   const { user: authUser } = useAuth();
+  const { setLanguage } = useLanguage();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState(true);
   const [referralCode, setReferralCode] = useState<string | null>(null);
@@ -115,10 +117,14 @@ const MainApp: React.FC = () => {
           reduceMotion: false
         },
         referralCode: profile.referral_code || undefined,
-        referredBy: profile.referred_by || undefined
+        referredBy: profile.referred_by || undefined,
+        preferredLanguage: profile.preferred_language || 'en'
       };
 
       setUser(mappedUser);
+      if (profile.preferred_language) {
+        setLanguage(profile.preferred_language);
+      }
 
       const todayStr = new Date().toLocaleDateString('en-CA');
       const [logsData, weightsData, badgesData] = await Promise.all([
@@ -460,7 +466,8 @@ const MainApp: React.FC = () => {
           reduceMotion: false
         },
         referralCode: updatedProfile.referral_code || undefined,
-        referredBy: updatedProfile.referred_by || undefined
+        referredBy: updatedProfile.referred_by || undefined,
+        preferredLanguage: updatedProfile.preferred_language || 'en'
       };
 
       setUser(mappedUser);
@@ -674,6 +681,18 @@ const MainApp: React.FC = () => {
     }
   };
 
+  const handleUpdateLanguage = async (language: LanguageCode) => {
+    if (!authUser || !user) return;
+
+    try {
+      setLanguage(language);
+      await supabaseService.updatePreferredLanguage(authUser.id, language);
+      setUser(u => u ? { ...u, preferredLanguage: language } : null);
+    } catch (error) {
+      console.error('Error updating language:', error);
+    }
+  };
+
   const handleBuyItem = async (cost: number, itemName: string) => {
     if (!authUser || !user) return;
 
@@ -878,6 +897,7 @@ const MainApp: React.FC = () => {
             showInstallButton={!!deferredPrompt}
             onInstallApp={handleInstallApp}
             onExportData={handleExportData}
+            onUpdateLanguage={handleUpdateLanguage}
           />
         );
       default:

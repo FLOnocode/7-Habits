@@ -475,4 +475,13 @@ export const supabaseService = {
       return { success: false, error: 'An error occurred' };
     }
   },
+
+  async updatePreferredLanguage(userId: string, language: 'en' | 'fr') {
+    const { error } = await supabase
+      .from('users')
+      .update({ preferred_language: language })
+      .eq('id', userId);
+
+    if (error) throw error;
+  },
 };

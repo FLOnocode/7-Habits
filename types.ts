@@ -29,6 +29,8 @@ export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active';
 
 export type ThemeOption = 'orange' | 'blue' | 'purple' | 'green' | 'pink';
 
+export type LanguageCode = 'en' | 'fr';
+
 export interface User {
   name: string;
   avatarSeed: string;
@@ -55,6 +57,7 @@ export interface User {
   notifications: NotificationSettings;
   referralCode?: string;
   referredBy?: string;
+  preferredLanguage: LanguageCode;
   id: string;
 }
 
