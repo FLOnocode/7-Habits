@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "notion": {
+      "enabled": true
+    },
+    "n8n_mcp": {
+      "enabled": false
+    }
+  }
+}
