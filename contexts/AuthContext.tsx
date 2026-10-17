@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { sendAppEmail } from '../services/emailService';
 
 interface AuthContextType {
   user: User | null;
@@ -57,6 +58,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (error) throw error;
+
+      void sendAppEmail({ type: 'welcome', to: email, userName: name });
 
       return { error: null };
     } catch (error) {

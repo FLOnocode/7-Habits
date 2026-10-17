@@ -1,0 +1,4 @@
+project_id = "7-habits"
+
+[functions.send-email]
+verify_jwt = true

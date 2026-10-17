@@ -25,6 +25,7 @@ import { HABITS, THEMES } from './constants';
 import { supabaseService } from './services/supabaseService';
 import { supabase } from './lib/supabase';
 import { calculateBadges } from './utils/badgeUtils';
+import { sendAppEmail } from './services/emailService';
 
 const MainApp: React.FC = () => {
   const { user: authUser } = useAuth();
@@ -367,6 +368,16 @@ const MainApp: React.FC = () => {
           playSound('levelUp');
           triggerHaptic();
           setTimeout(() => setUnlockedBadge(null), 5000);
+
+          if (authUser.email) {
+            void sendAppEmail({
+              type: 'badge_congrats',
+              to: authUser.email,
+              userName: user?.name,
+              badgeName: newlyUnlocked.name,
+              badgeDescription: newlyUnlocked.description,
+            });
+          }
         }
 
         setBadges(calculatedBadges);

@@ -13,6 +13,13 @@ export const fr = {
     nameRequired: 'Veuillez entrer votre nom',
     wait: 'Veuillez patienter...',
     createAccount: 'Créer un compte',
+    forgotPassword: 'Mot de passe oublié ?',
+    sendResetLink: 'Envoyer le lien de réinitialisation',
+    resetEmailSent: 'Email envoyé !',
+    resetEmailSentMessage: 'Consultez votre boîte {email} pour un lien de réinitialisation de votre mot de passe.',
+    backToSignIn: 'Retour à la connexion',
+    enterEmailFirst: "Veuillez d'abord saisir votre email",
+    errorOccurred: 'Une erreur est survenue. Veuillez réessayer.',
   },
   onboarding: {
     title: '7Habits',
