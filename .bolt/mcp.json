@@ -5,6 +5,9 @@
     },
     "n8n_mcp": {
       "enabled": false
+    },
+    "resend_mcp": {
+      "enabled": true
     }
   }
 }
